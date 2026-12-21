@@ -16,7 +16,15 @@
   <meta property="og:title" content="Amine Chahid MOHAMED ELAMINE — Étudiant en cybersécurité" />
   <meta property="og:description"
     content="BUT 3 R&T, parcours Cybersécurité. Stage de 14 à 16 semaines à partir de février 2027, alternance à partir de septembre 2027." />
-  <script>document.documentElement.classList.add('js');</script>
+  <script>
+    // Avant l'affichage : JavaScript actif, et choix « animations » (bouton du menu, sinon réglage du système)
+    (function (d) {
+      var c = d.documentElement.classList, p = null;
+      c.add('js');
+      try { p = localStorage.getItem('motion'); } catch (e) { }
+      if (p ? p === 'off' : (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) c.add('reduce-motion');
+    })(document);
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -48,6 +56,7 @@
 
 <body>
 
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
   <div id="cursor" aria-hidden="true"></div>
   <div id="cursor-ring" aria-hidden="true"></div>
 
@@ -63,6 +72,7 @@
       <li><a href="#parcours">Parcours</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
+    <button type="button" class="motion-toggle" aria-pressed="true"><span class="mt-dot" aria-hidden="true"></span>Animations</button>
   </nav>
 
   <main>
@@ -142,7 +152,34 @@
           </g>
         </svg>
         <canvas id="globe-canvas"></canvas>
-        <div class="hero-r-tag">// topologie réseau · three.js</div>
+        <!-- Habillage du globe (affiché seulement quand la scène 3D tourne) -->
+        <div class="hud">
+          <div class="hud-top">
+            <span>UTC <b data-hud="clock">--:--:--</b></span>
+            <span>SCAN <b data-hud="scan">---</b></span>
+          </div>
+          <div class="hud-label hud-label--paris" data-hud="paris"><i></i><span>Paris · 48.86°N 2.35°E</span></div>
+          <div class="hud-label hud-label--marseille" data-hud="marseille"><i></i><span>Marseille · 43.30°N 5.37°E</span></div>
+          <div class="hud-hint">↔ glisser pour faire pivoter</div>
+        </div>
+        <svg class="hero-badge" viewBox="0 0 120 120" focusable="false">
+          <defs>
+            <path id="badge-path" d="M60,60 m-47,0 a47,47 0 1,1 94,0 a47,47 0 1,1 -94,0" />
+          </defs>
+          <g class="badge-rot">
+            <text>
+              <textPath href="#badge-path" textLength="294" lengthAdjust="spacing">DISPONIBLE · STAGE FÉVRIER 2027 · ALTERNANCE SEPTEMBRE 2027 ·</textPath>
+            </text>
+          </g>
+          <circle class="badge-core" cx="60" cy="60" r="31" />
+          <g class="badge-lock">
+            <path d="M53 57v-5a7 7 0 0 1 14 0v5" />
+            <rect x="49" y="57" width="22" height="17" rx="2" />
+            <circle cx="60" cy="64" r="2.4" />
+            <rect x="59" y="64" width="2" height="5" />
+          </g>
+        </svg>
+        <div class="hero-r-tag">// zones de recherche : Paris · Bouches-du-Rhône (13)</div>
       </div>
     </section>
 
@@ -477,8 +514,31 @@
     <!-- CONTACT -->
     <section id="contact" class="sec">
       <div class="sec-inner">
-        <span class="sec-tag">05 — contact.sh</span>
-        <h2 class="sec-h">Travail<br>lons <em>ensemble</em></h2>
+        <div class="contact-head">
+          <div>
+            <span class="sec-tag reveal">05 — contact.sh</span>
+            <h2 class="sec-h reveal">Travail<br>lons <em>ensemble</em></h2>
+          </div>
+          <div class="lock-wrap" id="lock-wrap" aria-hidden="true">
+            <pre class="lock-fallback">
+         .--------.
+        / .------. \
+       / /        \ \
+       | |        | |
+       | |        | |
+    .--'-'--------'-'--.
+    |::::::::::::::::::|
+    |:::::::.--.:::::::|
+    |::::::/    \::::::|
+    |::::::\    /::::::|
+    |:::::::|  |:::::::|
+    |:::::::|__|:::::::|
+    |::::::::::::::::::|
+    '------------------'</pre>
+            <canvas id="lock-canvas"></canvas>
+            <span class="lock-tag">// survolez pour déverrouiller</span>
+          </div>
+        </div>
         <div class="contact-grid">
           <div>
             <a class="contact-line" href="mailto:aminechahid.mohamedelamine@gmail.com">

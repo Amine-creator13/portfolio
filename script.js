@@ -2,7 +2,39 @@
   'use strict';
 
   var root = document.documentElement;
-  var reducedMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var osReduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* ── ANIMATIONS : réglage du système, sauf choix explicite avec le bouton « Animations » ──
+     reducedMQ imite un MediaQueryList (matches + addEventListener) pour les scènes 3D. */
+  var reducedMQ = {
+    matches: false,
+    _fns: [],
+    addEventListener: function (type, fn) { this._fns.push(fn); },
+    removeEventListener: function () {}
+  };
+  function storedMotion() { try { return localStorage.getItem('motion'); } catch (e) { return null; } }
+  function computeReduced() { var p = storedMotion(); return p ? p === 'off' : osReduceMQ.matches; }
+  var motionBtn = document.querySelector('.motion-toggle');
+  function applyMotion() {
+    var r = computeReduced();
+    var changed = r !== reducedMQ.matches;
+    reducedMQ.matches = r;
+    root.classList.toggle('reduce-motion', r);
+    if (motionBtn) {
+      motionBtn.setAttribute('aria-pressed', String(!r));
+      motionBtn.title = r ? 'Activer les animations' : 'Couper les animations';
+    }
+    if (changed) reducedMQ._fns.forEach(function (fn) { fn({ matches: r }); });
+  }
+  reducedMQ.matches = computeReduced();
+  applyMotion();
+  if (osReduceMQ.addEventListener) osReduceMQ.addEventListener('change', applyMotion);
+  if (motionBtn) {
+    motionBtn.addEventListener('click', function () {
+      try { localStorage.setItem('motion', reducedMQ.matches ? 'on' : 'off'); } catch (e) { }
+      applyMotion();
+    });
+  }
   var finePointerMQ = window.matchMedia('(hover: hover) and (pointer: fine)');
 
   /* ── CURSEUR (souris uniquement, désactivé si « réduire les animations ») ── */
@@ -13,12 +45,11 @@
     root.classList.toggle('has-cursor', on);
   }
   setupCursor();
-  if (reducedMQ.addEventListener) {
-    reducedMQ.addEventListener('change', setupCursor);
-    finePointerMQ.addEventListener('change', setupCursor);
-  }
+  reducedMQ.addEventListener('change', setupCursor);
+  if (finePointerMQ.addEventListener) finePointerMQ.addEventListener('change', setupCursor);
   document.addEventListener('mousemove', function (e) {
     if (!root.classList.contains('has-cursor')) return;
+    root.classList.add('cursor-live');
     cur.style.left = e.clientX + 'px'; cur.style.top = e.clientY + 'px';
     ring.style.left = e.clientX + 'px'; ring.style.top = e.clientY + 'px';
   }, { passive: true });
@@ -118,12 +149,53 @@
     });
     svgEl.appendChild(gEdges);
 
+    // Paquets qui circulent sur les liens (au-dessus des liens, sous les nœuds)
+    var gPackets = document.createElementNS(NS, 'g');
+    gPackets.setAttribute('class', 'topo-packets');
+    svgEl.appendChild(gPackets);
+    var packets = [];
+    var selectedKey = null;
+    function pickEdge(p) {
+      var pool = [];
+      if (selectedKey) {
+        edges.forEach(function (e, i) { if (e[0] === selectedKey || e[1] === selectedKey) pool.push(i); });
+      }
+      p.e = pool.length ? pool[(Math.random() * pool.length) | 0] : (Math.random() * edges.length) | 0;
+      p.dir = selectedKey ? (edges[p.e][0] === selectedKey ? 1 : -1) : (Math.random() < 0.5 ? 1 : -1);
+      p.t = 0;
+      p.sp = 0.5 + Math.random() * 0.6;
+    }
+    for (var pi = 0; pi < 14; pi++) {
+      var pc = document.createElementNS(NS, 'circle');
+      pc.setAttribute('r', '2.6');
+      pc.setAttribute('opacity', '0');
+      gPackets.appendChild(pc);
+      var pkt = { el: pc };
+      pickEdge(pkt);
+      pkt.t = Math.random();
+      packets.push(pkt);
+    }
+    function movePackets(dt) {
+      packets.forEach(function (p) {
+        p.t += dt * p.sp * 0.55;
+        if (p.t >= 1) pickEdge(p);
+        var e = edges[p.e];
+        var a = skillData[p.dir > 0 ? e[0] : e[1]], b = skillData[p.dir > 0 ? e[1] : e[0]];
+        p.el.setAttribute('cx', (a.x + (b.x - a.x) * p.t).toFixed(1));
+        p.el.setAttribute('cy', (a.y + (b.y - a.y) * p.t).toFixed(1));
+        p.el.setAttribute('fill', selectedKey ? skillData[selectedKey].color : a.color);
+        p.el.setAttribute('opacity', Math.sin(Math.PI * p.t).toFixed(2));
+      });
+    }
+
     var nodeEls = [];
     var rings = [];
     var det = document.getElementById('skill-detail');
 
     function selectNode(key) {
       var s = skillData[key];
+      selectedKey = key;
+      packets.forEach(function (p) { pickEdge(p); p.t = Math.random() * 0.5; });
       edgeEls.forEach(function (e) {
         var active = e.dataset.a === key || e.dataset.b === key;
         e.setAttribute('stroke', active ? s.color : 'rgba(240,236,227,0.1)');
@@ -171,7 +243,11 @@
 
     // Pulsation des anneaux : seulement quand la carte est visible et si les animations sont permises
     var pt = 0, topoVisible = false, topoRaf = 0;
-    function animNodes() {
+    var lastNodeT = 0;
+    function animNodes(now) {
+      var dt = lastNodeT ? Math.min((now - lastNodeT) / 1000, 0.05) : 0.016;
+      lastNodeT = now;
+      movePackets(dt);
       pt += 0.018;
       for (var i = 0; i < rings.length; i++) {
         rings[i].setAttribute('opacity', (0.15 + 0.12 * Math.sin(pt + i * 0.7)).toFixed(3));
@@ -181,7 +257,10 @@
     }
     function updateTopoLoop() {
       cancelAnimationFrame(topoRaf);
-      if (topoVisible && !reducedMQ.matches && !document.hidden) topoRaf = requestAnimationFrame(animNodes);
+      lastNodeT = 0;
+      var run = topoVisible && !reducedMQ.matches && !document.hidden;
+      gPackets.style.display = reducedMQ.matches ? 'none' : '';
+      if (run) topoRaf = requestAnimationFrame(animNodes);
     }
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (entries) {
@@ -192,41 +271,196 @@
     if (reducedMQ.addEventListener) reducedMQ.addEventListener('change', updateTopoLoop);
   }
 
+  function animOK() { return !reducedMQ.matches; }
+
+  /* ── TEXTE « DÉCHIFFRÉ » (étiquettes en police mono) ──
+     Le texte réel reste dans la page (lu par les lecteurs d'écran et les ATS) ;
+     seule une copie décorative, masquée aux technologies d'assistance, défile. */
+  var GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&$@<>/=+*';
+  function scramble(el, delay) {
+    if (!animOK() || !el || el.dataset.scr) return;
+    el.dataset.scr = '1';
+    setTimeout(function () {
+      var text = el.textContent.replace(/\s+/g, ' ').trim();
+      var over = document.createElement('span');
+      over.className = 'scr-over';
+      over.setAttribute('aria-hidden', 'true');
+      over.style.color = getComputedStyle(el).color;
+      el.classList.add('scr-run');
+      el.appendChild(over);
+      var t0 = performance.now(), dur = Math.min(900, 280 + text.length * 22);
+      (function step(now) {
+        var p = Math.min(1, (now - t0) / dur);
+        var n = Math.floor(p * text.length), out = '';
+        for (var i = 0; i < text.length; i++) {
+          var ch = text.charAt(i);
+          out += i < n || ch === ' ' || ch === '·' || ch === '—' ? ch : GLYPHS.charAt((Math.random() * GLYPHS.length) | 0);
+        }
+        over.textContent = out;
+        if (p < 1) requestAnimationFrame(step);
+        else { el.classList.remove('scr-run'); over.remove(); }
+      })(t0);
+    }, delay || 0);
+  }
+
+  /* ── TITRES : barre de « déclassification » qui balaie puis révèle le texte ── */
+  if (animOK() && 'IntersectionObserver' in window) {
+    document.querySelectorAll('.sec-h.reveal').forEach(function (h) {
+      var inner = document.createElement('span');
+      inner.className = 'redact-txt';
+      while (h.firstChild) inner.appendChild(h.firstChild);
+      h.appendChild(inner);
+      h.classList.add('redact');
+    });
+  }
+
   /* ── APPARITION AU DÉFILEMENT ── */
+  function onReveal(el) {
+    if (el.classList.contains('sec-tag')) scramble(el);
+    el.querySelectorAll('.proj-num, .tl-date, .avail-title').forEach(function (s, i) { scramble(s, 120 + i * 90); });
+  }
   var reveals = document.querySelectorAll('.reveal');
-  if (!('IntersectionObserver' in window) || reducedMQ.matches) {
+  if (!('IntersectionObserver' in window) || !animOK()) {
     reveals.forEach(function (el) { el.classList.add('on'); });
   } else {
     var ro = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('on'); ro.unobserve(e.target); } });
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('on');
+        onReveal(e.target);
+        ro.unobserve(e.target);
+      });
     }, { threshold: 0.1 });
     reveals.forEach(function (el) { ro.observe(el); });
+    var availBox = document.querySelector('.avail-box');
+    if (availBox) {
+      var ao = new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting) { onReveal(availBox); ao.disconnect(); }
+      }, { threshold: 0.2 });
+      ao.observe(availBox);
+    }
+  }
+  scramble(document.querySelector('.hero-eyebrow'), 250);
+
+  /* ── CARTES PROJETS : lumière qui suit la souris et légère inclinaison ── */
+  if (finePointerMQ.matches) {
+    document.querySelectorAll('.proj-card').forEach(function (card) {
+      card.addEventListener('pointermove', function (e) {
+        if (!animOK()) return;
+        var b = card.getBoundingClientRect();
+        var x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height;
+        card.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+        card.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+        card.style.setProperty('--rx', ((0.5 - y) * 4).toFixed(2) + 'deg');
+        card.style.setProperty('--ry', ((x - 0.5) * 5).toFixed(2) + 'deg');
+      });
+      card.addEventListener('pointerleave', function () {
+        card.style.setProperty('--rx', '0deg');
+        card.style.setProperty('--ry', '0deg');
+      });
+    });
   }
 
-  /* ── SCÈNE 3D (Three.js), chargée après le contenu ── */
+  /* ── PARCOURS : la ligne se remplit au défilement ── */
+  var timeline = document.querySelector('.timeline');
+  if (timeline) {
+    var syncTimelineClass = function () { root.classList.toggle('tl-anim', animOK()); };
+    syncTimelineClass();
+    reducedMQ.addEventListener('change', syncTimelineClass);
+    var tlItems = timeline.querySelectorAll('.tl-item');
+    var tlTick = false;
+    var updateTimeline = function () {
+      tlTick = false;
+      var b = timeline.getBoundingClientRect(), mark = window.innerHeight * 0.65;
+      timeline.style.setProperty('--tl', Math.min(1, Math.max(0, (mark - b.top) / b.height)).toFixed(3));
+      tlItems.forEach(function (it) { it.classList.toggle('lit', it.getBoundingClientRect().top < mark); });
+    };
+    window.addEventListener('scroll', function () {
+      if (!tlTick) { tlTick = true; requestAnimationFrame(updateTimeline); }
+    }, { passive: true });
+    updateTimeline();
+  }
+
+  /* ── SCÈNES 3D (Three.js), chargées après le contenu ── */
+  var webgl2 = null;
   function canUseWebGL2() {
-    try {
-      var c = document.createElement('canvas');
-      return !!(window.WebGL2RenderingContext && c.getContext('webgl2'));
-    } catch (e) { return false; }
+    if (webgl2 === null) {
+      try {
+        var c = document.createElement('canvas');
+        webgl2 = !!(window.WebGL2RenderingContext && c.getContext('webgl2'));
+      } catch (e) { webgl2 = false; }
+    }
+    return webgl2;
   }
   function lowBandwidth() {
     var c = navigator.connection;
     return !!(c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || '')));
   }
+  function scenesAllowed() { return canUseWebGL2() && !lowBandwidth(); }
+  function warn(err) { if (window.console) console.warn('Scène 3D indisponible, repli statique :', err); }
+
+  // 1. Globe du hero
   function startGlobe() {
     var container = document.getElementById('hero-visual');
     var canvas = document.getElementById('globe-canvas');
-    if (!container || !canvas || !canUseWebGL2() || lowBandwidth()) return; // le repli SVG reste affiché
-    import('./js/hero-globe.js')
-      .then(function (m) { return m.start({ container: container, canvas: canvas, reducedMotion: reducedMQ }); })
-      .then(function () { root.classList.add('webgl-on'); })
-      .catch(function (err) { if (window.console) console.warn('Scène 3D indisponible, repli statique :', err); });
+    if (!container || !canvas || !scenesAllowed()) return Promise.resolve(); // le repli SVG reste affiché
+    var hud = {};
+    container.querySelectorAll('[data-hud]').forEach(function (el) { hud[el.getAttribute('data-hud')] = el; });
+    return import('./js/hero-globe.js')
+      .then(function (m) { return m.start({ container: container, canvas: canvas, reducedMotion: reducedMQ, hud: hud }); })
+      .then(function () {
+        root.classList.add('webgl-on');
+        scramble(container.querySelector('.hero-r-tag'), 600);
+      })
+      .catch(warn);
   }
+
+  // 2. Fond en réseau derrière les sections (grands écrans, animations permises)
+  var fieldStarted = false;
+  reducedMQ.addEventListener('change', function () { if (animOK()) startField(); });
+  function startField() {
+    var canvas = document.getElementById('bg-canvas');
+    var wide = window.matchMedia('(min-width: 901px)').matches;
+    if (fieldStarted || !canvas || !wide || !animOK() || !scenesAllowed()) return;
+    fieldStarted = true;
+    var watch = ['about', 'skills', 'projects', 'parcours'].map(function (id) { return document.getElementById(id); })
+      .filter(Boolean);
+    import('./js/bg-field.js')
+      .then(function (m) { return m.start({ canvas: canvas, reducedMotion: reducedMQ, watch: watch }); })
+      .then(function () { root.classList.add('field-on'); })
+      .catch(warn);
+  }
+
+  // 3. Cadenas ASCII de la section Contact, chargé à l'approche de la section
+  function startLock() {
+    var wrap = document.getElementById('lock-wrap');
+    var canvas = document.getElementById('lock-canvas');
+    if (!wrap || !canvas || !scenesAllowed()) return;
+    var go = function () {
+      import('./js/ascii-lock.js')
+        .then(function (m) {
+          return m.start({ container: wrap, canvas: canvas, form: document.querySelector('.mail-form'), reducedMotion: reducedMQ });
+        })
+        .then(function () { wrap.classList.add('lock-on'); })
+        .catch(warn);
+    };
+    if (!('IntersectionObserver' in window)) { go(); return; }
+    var io = new IntersectionObserver(function (entries) {
+      if (entries[0].isIntersecting) { io.disconnect(); go(); }
+    }, { rootMargin: '600px 0px' });
+    io.observe(wrap);
+  }
+
   function whenIdle(cb) {
     if ('requestIdleCallback' in window) requestIdleCallback(cb, { timeout: 1500 });
     else setTimeout(cb, 200);
   }
-  if (document.readyState === 'complete') whenIdle(startGlobe);
-  else window.addEventListener('load', function () { whenIdle(startGlobe); });
+  function boot() {
+    whenIdle(function () {
+      startGlobe().then(function () { whenIdle(startField); });
+      startLock();
+    });
+  }
+  if (document.readyState === 'complete') boot();
+  else window.addEventListener('load', boot);
 })();

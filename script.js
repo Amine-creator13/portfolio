@@ -43,11 +43,11 @@
   var skillData = {
     pentest: {
       label: 'Pentest', icon: 'PT', x: 170, y: 250, color: '#ff2d55',
-      detail: '<strong>Nmap · Nessus · OpenVAS · Metasploit · Burp Suite · Kali</strong> — Audit grey-box en binôme : 15 vulnérabilités critiques (CVSS 10.0), exploitation d\'EternalBlue et de MS08-067 jusqu\'à SYSTEM, root et persistance. Rapport de 33 pages. Tests boîte grise et boîte noire, OWASP Top 10.'
+      detail: '<strong>Nmap · Nessus · OpenVAS · Metasploit · Burp Suite · Kali</strong> — Audit grey-box en binôme : 15 vulnérabilités critiques (CVSS 10.0) identifiées, exploitation d\'EternalBlue et de MS08-067 jusqu\'à SYSTEM, root et persistance. Rapport de 33 pages. Tests boîte grise et boîte noire, PTES, OWASP Top 10.'
     },
     ctf: {
-      label: 'CTF', icon: 'CTF', x: 120, y: 390, color: '#ff2d55',
-      detail: '<strong>TryHackMe · Root-Me</strong> — Pratique des CTF en dehors des cours, et veille du CERT-FR et de l\'ANSSI.'
+      label: 'CTF · OSINT', icon: 'CTF', x: 120, y: 390, color: '#ff2d55',
+      detail: '<strong>TryHackMe · Root-Me · OSINT</strong> — Pratique des CTF en dehors des cours : reconnaissance, exploitation web, Hydra, SQLmap, John the Ripper. Veille du CERT-FR et de l\'ANSSI.'
     },
     firewall: {
       label: 'Pare-feu', icon: 'FW', x: 110, y: 120, color: '#c8ff00',
@@ -55,11 +55,11 @@
     },
     soc: {
       label: 'IDS / SOC', icon: 'IDS', x: 300, y: 110, color: '#0a84ff',
-      detail: '<strong>Suricata · SIEM · honeypot · Wireshark</strong> — Suricata avec les règles Emerging Threats et analyse des journaux (R409). En stage : déploiement d\'un réseau honeypot et remise en service de la sonde de détection d\'intrusion de la collectivité.'
+      detail: '<strong>Suricata · Snort · SIEM · EDR · honeypot · Wireshark · TCPdump</strong> — Suricata avec les règles Emerging Threats et analyse des journaux (R409). En stage : déploiement d\'un réseau honeypot et remise en service de la sonde de détection d\'intrusion de la collectivité. Threat Hunting, réponse à incident (DFIR), forensics, analyse PCAP.'
     },
     grc: {
       label: 'GRC', icon: 'GRC', x: 440, y: 230, color: '#c8ff00',
-      detail: '<strong>EBIOS RM · ISO 27001 · ISO 27005 · RGPD · NIS2 · DORA</strong> — Analyse de risques EBIOS RM et plan de remédiation priorisé dans le rapport d\'audit, documentation SSI rédigée en stage.'
+      detail: '<strong>EBIOS RM · ISO 27001 · ISO 27005 · PSSI · RGPD · NIS2 · DORA</strong> — Analyse de risques EBIOS RM et plan de remédiation priorisé dans le rapport d\'audit, documentation SSI rédigée en stage.'
     },
     crypto: {
       label: 'Crypto', icon: 'RSA', x: 330, y: 380, color: '#0a84ff',
@@ -67,11 +67,11 @@
     },
     reseau: {
       label: 'Réseaux', icon: 'NET', x: 600, y: 120, color: '#bf5fff',
-      detail: '<strong>VLAN · STP · VPN · DMZ · PKI · OSPF · BGP · MPLS</strong> — Architecture multi-sites avec routage inter-VLAN et STP redondant (JurisNova), modules du BUT R&T.'
+      detail: '<strong>VLAN · STP · VPN · DMZ · PKI · OSPF · BGP · MPLS · RIP · EIGRP · MP-BGP · VRF</strong> — Architecture multi-sites avec routage inter-VLAN et STP redondant (JurisNova). Services DNS, DHCP, FTP, Samba et NFS.'
     },
     systemes: {
       label: 'Systèmes', icon: 'SYS', x: 640, y: 330, color: '#f0ece3',
-      detail: '<strong>Windows Server · Active Directory · Linux Debian · GLPI</strong> — Configuration de serveurs virtualisés et d\'un NAS en stage, gestion de parc avec GLPI.'
+      detail: '<strong>Windows Server · Active Directory · LDAP · Linux Debian · GLPI</strong> — Configuration de serveurs virtualisés et d\'un NAS en stage, gestion de parc avec GLPI. MySQL, MariaDB, Apache.'
     },
     python: {
       label: 'Python', icon: 'PY', x: 810, y: 220, color: '#c8ff00',
@@ -80,6 +80,14 @@
     bash: {
       label: 'Bash', icon: 'SH', x: 860, y: 380, color: '#f0ece3',
       detail: '<strong>Bash · PowerShell · cron · SSH · rsync</strong> — Automatisation de tâches système (R405).'
+    },
+    telco: {
+      label: 'Télécom', icon: 'RF', x: 780, y: 70, color: '#0a84ff',
+      detail: '<strong>GSM · OFDM · QAM · MATLAB · Radio Mobile Online</strong> — Simulations de couverture radio GSM (R404), modulations ASK, BPSK et QAM-16 sur appareils Rohde & Schwarz, analyses MATLAB.'
+    },
+    web: {
+      label: 'Web', icon: 'WEB', x: 1010, y: 300, color: '#f0ece3',
+      detail: '<strong>HTML · CSS · JavaScript · PHP · MySQL · Apache</strong> — Développement web et interfaces client-serveur. Arduino.'
     },
     projet: {
       label: 'Gestion de projet', icon: 'PM', x: 980, y: 140, color: '#f0ece3',
@@ -90,7 +98,8 @@
     ['pentest', 'ctf'], ['pentest', 'firewall'], ['pentest', 'soc'], ['pentest', 'grc'], ['pentest', 'crypto'],
     ['firewall', 'soc'], ['firewall', 'reseau'], ['soc', 'grc'], ['soc', 'reseau'], ['grc', 'crypto'],
     ['crypto', 'python'], ['reseau', 'systemes'], ['reseau', 'python'], ['systemes', 'bash'],
-    ['python', 'bash'], ['python', 'projet'], ['grc', 'systemes'], ['ctf', 'crypto']
+    ['python', 'bash'], ['python', 'projet'], ['grc', 'systemes'], ['ctf', 'crypto'],
+    ['reseau', 'telco'], ['python', 'web'], ['systemes', 'web'], ['projet', 'web']
   ];
 
   var svgEl = document.getElementById('topo-svg');

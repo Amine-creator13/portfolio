@@ -161,7 +161,7 @@
               d'intrusion, audits de vulnérabilités avec Nmap et Nessus.</p>
             <p>En projet, j'ai mené en binôme un <strong>audit grey-box</strong>&nbsp;: 15 vulnérabilités critiques
               (CVSS 10.0) identifiées, puis exploitation d'EternalBlue et de MS08-067 jusqu'à la compromission totale du lab. Rapport de 33 pages. Je pratique
-              aussi les CTF sur TryHackMe et Root-Me et je suis la veille du CERT-FR et de l'ANSSI.</p>
+              aussi les CTF sur TryHackMe et Root-Me et l'OSINT, et je suis la veille du CERT-FR et de l'ANSSI.</p>
             <p>Je cherche un <strong>stage de 14 à 16 semaines à partir de février 2027</strong> (SOC, test
               d'intrusion ou audit de sécurité), puis une <strong>alternance à partir de septembre 2027</strong>, en
               cycle ingénieur ou en master cybersécurité, pour 2 à 3 ans.</p>
@@ -186,9 +186,9 @@
             </ul>
             <h3 class="mini-h mini-h--gap">En cours de préparation</h3>
             <ul class="cert-list">
-              <li class="cert-item cert-item--wip"><span class="dot"></span>ISC2 Certified in Cybersecurity (CC)<span
+              <li class="cert-item cert-item--wip"><span class="dot"></span>ISC2 Certified in Cybersecurity (CC) <span
                   class="badge">en cours</span></li>
-              <li class="cert-item cert-item--wip"><span class="dot"></span>Google Cybersecurity Certificate<span
+              <li class="cert-item cert-item--wip"><span class="dot"></span>Google Cybersecurity Certificate <span
                   class="badge">en cours</span></li>
             </ul>
           </div>
@@ -217,13 +217,14 @@
               <div class="comp-title">Attaquer</div>
             </div>
             <ul class="comp-list">
-              <li>Test d'intrusion boîte grise et boîte noire</li>
-              <li>OWASP Top 10</li>
+              <li>Test d'intrusion boîte grise et boîte noire (PTES, OWASP Top 10)</li>
               <li>Nmap · Nessus · OpenVAS · Metasploit · Burp Suite</li>
-              <li>Kali Linux · CTF (TryHackMe, Root-Me)</li>
+              <li>Hydra · SQLmap · John the Ripper</li>
+              <li>OSINT · Kali Linux · CTF (TryHackMe, Root-Me)</li>
             </ul>
             <div class="comp-logos"><span class="clogo">Nmap</span><span class="clogo">Nessus</span><span
-                class="clogo">Metasploit</span><span class="clogo">Burp Suite</span><span class="clogo">Kali</span></div>
+                class="clogo">Metasploit</span><span class="clogo">Burp Suite</span><span
+                class="clogo">SQLmap</span><span class="clogo">Kali</span></div>
           </div>
 
           <div class="comp-card">
@@ -232,13 +233,14 @@
               <div class="comp-title">Défendre</div>
             </div>
             <ul class="comp-list">
-              <li>IDS/IPS Suricata, règles Emerging Threats</li>
-              <li>SIEM · honeypot</li>
-              <li>Wireshark</li>
-              <li>Analyse de journaux et d'alertes</li>
+              <li>IDS/IPS Suricata (règles Emerging Threats) · Snort</li>
+              <li>SIEM · EDR · Threat Hunting · honeypot</li>
+              <li>Réponse à incident (DFIR) · forensics</li>
+              <li>Wireshark · TCPdump · analyse PCAP, de journaux et d'alertes</li>
             </ul>
-            <div class="comp-logos"><span class="clogo">Suricata</span><span class="clogo">SIEM</span><span
-                class="clogo">Honeypot</span><span class="clogo">Wireshark</span></div>
+            <div class="comp-logos"><span class="clogo">Suricata</span><span class="clogo">Snort</span><span
+                class="clogo">SIEM</span><span class="clogo">EDR</span><span class="clogo">Wireshark</span><span
+                class="clogo">Honeypot</span></div>
           </div>
 
           <div class="comp-card">
@@ -248,12 +250,12 @@
             </div>
             <ul class="comp-list">
               <li>Analyse de risques EBIOS RM</li>
-              <li>ISO 27001 · ISO 27005</li>
+              <li>ISO 27001 · ISO 27005 · PSSI</li>
               <li>RGPD · NIS2 · DORA</li>
               <li>Rapport d'audit et plan de remédiation priorisé</li>
             </ul>
             <div class="comp-logos"><span class="clogo">EBIOS RM</span><span class="clogo">ISO 27001</span><span
-                class="clogo">RGPD</span><span class="clogo">NIS2</span></div>
+                class="clogo">PSSI</span><span class="clogo">RGPD</span><span class="clogo">NIS2</span></div>
           </div>
 
           <div class="comp-card">
@@ -264,11 +266,12 @@
             <ul class="comp-list">
               <li>VLAN · routage inter-VLAN · STP redondant</li>
               <li>VPN · DMZ · PKI · pfSense</li>
-              <li>OSPF · BGP · MPLS</li>
+              <li>OSPF · BGP · MPLS · RIP · EIGRP · MP-BGP · VRF</li>
+              <li>DNS · DHCP · FTP · Samba · NFS</li>
               <li>Architecture multi-sites, approche Zero Trust</li>
             </ul>
             <div class="comp-logos"><span class="clogo">pfSense</span><span class="clogo">VLAN</span><span
-                class="clogo">OSPF/BGP</span><span class="clogo">MPLS</span></div>
+                class="clogo">OSPF/BGP</span><span class="clogo">MPLS</span><span class="clogo">DNS/DHCP</span></div>
           </div>
 
           <div class="comp-card">
@@ -277,28 +280,58 @@
               <div class="comp-title">Administrer</div>
             </div>
             <ul class="comp-list">
-              <li>Windows Server · Active Directory</li>
+              <li>Windows Server · Active Directory · LDAP</li>
               <li>Linux Debian · Kali</li>
               <li>Serveurs virtualisés · NAS</li>
-              <li>Gestion de parc avec GLPI</li>
+              <li>MySQL · MariaDB · Apache · GLPI</li>
             </ul>
             <div class="comp-logos"><span class="clogo">Windows Server</span><span class="clogo">AD</span><span
-                class="clogo">Debian</span><span class="clogo">GLPI</span></div>
+                class="clogo">Debian</span><span class="clogo">MySQL</span><span class="clogo">GLPI</span></div>
           </div>
 
           <div class="comp-card">
             <div class="comp-top" style="--c:#c8ff00">
-              <h3 class="comp-cat">Scripting et méthode</h3>
-              <div class="comp-title">Automatiser</div>
+              <h3 class="comp-cat">Scripting et développement</h3>
+              <div class="comp-title">Développer</div>
             </div>
             <ul class="comp-list">
               <li>Python · Flask · API REST · SQLite</li>
               <li>Bash · PowerShell · cron · SSH · rsync</li>
-              <li>Git · GitHub · méthode agile (Trello)</li>
-              <li>Revues de code · documentation technique</li>
+              <li>HTML · CSS · JavaScript · PHP</li>
+              <li>Arduino · Git · GitHub</li>
             </ul>
             <div class="comp-logos"><span class="clogo">Python</span><span class="clogo">Bash</span><span
-                class="clogo">PowerShell</span><span class="clogo">Git</span></div>
+                class="clogo">PowerShell</span><span class="clogo">PHP</span><span class="clogo">Git</span></div>
+          </div>
+
+          <div class="comp-card">
+            <div class="comp-top" style="--c:#0a84ff">
+              <h3 class="comp-cat">Télécommunications</h3>
+              <div class="comp-title">Transmettre</div>
+            </div>
+            <ul class="comp-list">
+              <li>Couverture radio GSM (R404) avec Radio Mobile Online</li>
+              <li>Modulations ASK, BPSK, QAM-16 · OFDM</li>
+              <li>Mesures sur appareils Rohde &amp; Schwarz</li>
+              <li>Analyses MATLAB</li>
+            </ul>
+            <div class="comp-logos"><span class="clogo">GSM</span><span class="clogo">OFDM</span><span
+                class="clogo">QAM</span><span class="clogo">MATLAB</span></div>
+          </div>
+
+          <div class="comp-card">
+            <div class="comp-top" style="--c:#f0ece3">
+              <h3 class="comp-cat">Gestion de projet</h3>
+              <div class="comp-title">Piloter</div>
+            </div>
+            <ul class="comp-list">
+              <li>Chef d'une équipe de 5 (Tirelire connectée)</li>
+              <li>Méthode agile · Trello · GitHub</li>
+              <li>Revues de code</li>
+              <li>Documentation technique · rapports d'audit</li>
+            </ul>
+            <div class="comp-logos"><span class="clogo">Agile</span><span class="clogo">Trello</span><span
+                class="clogo">GitHub</span></div>
           </div>
 
         </div>
@@ -411,7 +444,7 @@
             <div class="tl-date">2024 — 2027 · en cours</div>
             <h3 class="tl-role">BUT Réseaux &amp; Télé&shy;communications, parcours Cybersécurité</h3>
             <div class="tl-where">IUT de Villetaneuse · Université Sorbonne Paris Nord · classé 3<sup>e</sup> sur 52</div>
-            <p class="tl-body">Modules&nbsp;: cryptographie, DMZ, PKI et VPN, EBIOS RM, OSPF, BGP et MPLS, Linux et
+            <p class="tl-body">Modules&nbsp;: cryptographie, DMZ, PKI et VPN, EBIOS RM, OSPF, BGP et MPLS, réseaux cellulaires et transmission (OFDM, QAM), Linux et
               Windows, Python et Bash.</p>
           </li>
           <li class="tl-item">

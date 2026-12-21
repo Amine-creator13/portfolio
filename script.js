@@ -1,194 +1,223 @@
-/* ── CURSOR ── */
-    const cur = document.getElementById('cursor'), ring = document.getElementById('cursor-ring');
-    document.addEventListener('mousemove', e => {
-      cur.style.left = e.clientX + 'px'; cur.style.top = e.clientY + 'px';
-      ring.style.left = e.clientX + 'px'; ring.style.top = e.clientY + 'px';
-    });
-    document.querySelectorAll('a,button,.proj-card,.node-group').forEach(el => {
-      el.addEventListener('mouseenter', () => { ring.style.transform = 'translate(-50%,-50%) scale(2.5)'; cur.style.background = 'transparent' });
-      el.addEventListener('mouseleave', () => { ring.style.transform = 'translate(-50%,-50%) scale(1)'; cur.style.background = 'var(--acid)' });
-    });
+(function () {
+  'use strict';
 
-    /* ── NETWORK CANVAS ── */
-    const canvas = document.getElementById('net-canvas');
-    const ctx = canvas.getContext('2d');
-    let W, H, nodes = [], animId;
+  var root = document.documentElement;
+  var reducedMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var finePointerMQ = window.matchMedia('(hover: hover) and (pointer: fine)');
 
-    function resize() { W = canvas.width = canvas.offsetWidth; H = canvas.height = canvas.offsetHeight }
-    resize();
-    window.addEventListener('resize', () => { resize(); buildNodes() });
+  /* ── CURSEUR (souris uniquement, désactivé si « réduire les animations ») ── */
+  var cur = document.getElementById('cursor');
+  var ring = document.getElementById('cursor-ring');
+  function setupCursor() {
+    var on = finePointerMQ.matches && !reducedMQ.matches;
+    root.classList.toggle('has-cursor', on);
+  }
+  setupCursor();
+  if (reducedMQ.addEventListener) {
+    reducedMQ.addEventListener('change', setupCursor);
+    finePointerMQ.addEventListener('change', setupCursor);
+  }
+  document.addEventListener('mousemove', function (e) {
+    if (!root.classList.contains('has-cursor')) return;
+    cur.style.left = e.clientX + 'px'; cur.style.top = e.clientY + 'px';
+    ring.style.left = e.clientX + 'px'; ring.style.top = e.clientY + 'px';
+  }, { passive: true });
+  document.addEventListener('mouseover', function (e) {
+    var hit = e.target.closest && e.target.closest('a,button,.proj-card,.node-group,input,textarea');
+    ring.style.transform = hit ? 'translate(-50%,-50%) scale(2.5)' : 'translate(-50%,-50%) scale(1)';
+    cur.style.background = hit ? 'transparent' : 'var(--acid)';
+  });
 
-    function rnd(a, b) { return a + Math.random() * (b - a) }
-    function buildNodes() {
-      nodes = [];
-      const count = Math.floor(W / 80);
-      for (let i = 0; i < count; i++) {
-        nodes.push({ x: rnd(60, W - 60), y: rnd(60, H - 60), vx: rnd(-0.3, 0.3), vy: rnd(-0.3, 0.3), r: rnd(2, 5), pulse: rnd(0, Math.PI * 2) });
-      }
+  /* ── FORMULAIRE : ouvre le logiciel de messagerie ── */
+  window.sendMail = function (ev) {
+    if (ev) ev.preventDefault();
+    var email = document.getElementById('contact-email').value;
+    var subj = document.getElementById('contact-subject').value || 'Prise de contact — Portfolio';
+    var msg = document.getElementById('contact-msg').value || '';
+    var body = email ? 'De : ' + email + '\n\nMessage :\n' + msg : msg;
+    window.location.href = 'mailto:aminechahid.mohamedelamine@gmail.com?subject=' +
+      encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
+  };
+
+  /* ── CARTE DES COMPÉTENCES (uniquement ce qui figure dans les CV et les projets) ── */
+  var skillData = {
+    pentest: {
+      label: 'Pentest', icon: 'PT', x: 170, y: 250, color: '#ff2d55',
+      detail: '<strong>Nmap · Nessus · OpenVAS · Metasploit · Burp Suite · Kali</strong> — Audit grey-box en binôme : 15 vulnérabilités critiques (CVSS 10.0), exploitation d\'EternalBlue et de MS08-067 jusqu\'à SYSTEM, root et persistance. Rapport de 33 pages. Tests boîte grise et boîte noire, OWASP Top 10.'
+    },
+    ctf: {
+      label: 'CTF', icon: 'CTF', x: 120, y: 390, color: '#ff2d55',
+      detail: '<strong>TryHackMe · Root-Me</strong> — Pratique des CTF en dehors des cours, et veille du CERT-FR et de l\'ANSSI.'
+    },
+    firewall: {
+      label: 'Pare-feu', icon: 'FW', x: 110, y: 120, color: '#c8ff00',
+      detail: '<strong>pfSense · VLAN · DMZ</strong> — Segmentation en VLAN ADMIN, USERS et SERVERS, politique de filtrage en refus par défaut (R409), flux critiques sécurisés selon une approche Zero Trust (JurisNova).'
+    },
+    soc: {
+      label: 'IDS / SOC', icon: 'IDS', x: 300, y: 110, color: '#0a84ff',
+      detail: '<strong>Suricata · SIEM · honeypot · Wireshark</strong> — Suricata avec les règles Emerging Threats et analyse des journaux (R409). En stage : déploiement d\'un réseau honeypot et remise en service de la sonde de détection d\'intrusion de la collectivité.'
+    },
+    grc: {
+      label: 'GRC', icon: 'GRC', x: 440, y: 230, color: '#c8ff00',
+      detail: '<strong>EBIOS RM · ISO 27001 · ISO 27005 · RGPD · NIS2 · DORA</strong> — Analyse de risques EBIOS RM et plan de remédiation priorisé dans le rapport d\'audit, documentation SSI rédigée en stage.'
+    },
+    crypto: {
+      label: 'Crypto', icon: 'RSA', x: 330, y: 380, color: '#0a84ff',
+      detail: '<strong>RSA · PKI · cryptanalyse</strong> — Génération de clés et chiffrement RSA, cryptanalyse du chiffrement affine par analyse de fréquence, attaque de l\'homme du milieu (R410). PKI interne (JurisNova).'
+    },
+    reseau: {
+      label: 'Réseaux', icon: 'NET', x: 600, y: 120, color: '#bf5fff',
+      detail: '<strong>VLAN · STP · VPN · DMZ · PKI · OSPF · BGP · MPLS</strong> — Architecture multi-sites avec routage inter-VLAN et STP redondant (JurisNova), modules du BUT R&T.'
+    },
+    systemes: {
+      label: 'Systèmes', icon: 'SYS', x: 640, y: 330, color: '#f0ece3',
+      detail: '<strong>Windows Server · Active Directory · Linux Debian · GLPI</strong> — Configuration de serveurs virtualisés et d\'un NAS en stage, gestion de parc avec GLPI.'
+    },
+    python: {
+      label: 'Python', icon: 'PY', x: 810, y: 220, color: '#c8ff00',
+      detail: '<strong>Python · Flask · API REST · TCP/UDP · SQLite</strong> — Tirelire connectée : application client-serveur avec authentification multi-profils, livrée en avance.'
+    },
+    bash: {
+      label: 'Bash', icon: 'SH', x: 860, y: 380, color: '#f0ece3',
+      detail: '<strong>Bash · PowerShell · cron · SSH · rsync</strong> — Automatisation de tâches système (R405).'
+    },
+    projet: {
+      label: 'Gestion de projet', icon: 'PM', x: 980, y: 140, color: '#f0ece3',
+      detail: '<strong>Méthode agile · Trello · GitHub · revues de code</strong> — Chef d\'une équipe de 5 sur la Tirelire connectée, documentation technique et rapports d\'audit.'
     }
-    buildNodes();
+  };
+  var edges = [
+    ['pentest', 'ctf'], ['pentest', 'firewall'], ['pentest', 'soc'], ['pentest', 'grc'], ['pentest', 'crypto'],
+    ['firewall', 'soc'], ['firewall', 'reseau'], ['soc', 'grc'], ['soc', 'reseau'], ['grc', 'crypto'],
+    ['crypto', 'python'], ['reseau', 'systemes'], ['reseau', 'python'], ['systemes', 'bash'],
+    ['python', 'bash'], ['python', 'projet'], ['grc', 'systemes'], ['ctf', 'crypto']
+  ];
 
-    function drawNet() {
-      ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = '#0b0f18'; ctx.fillRect(0, 0, W, H);
-      // edges
-      for (let i = 0; i < nodes.length; i++) {
-        for (let j = i + 1; j < nodes.length; j++) {
-          const dx = nodes[i].x - nodes[j].x, dy = nodes[i].y - nodes[j].y;
-          const d = Math.sqrt(dx * dx + dy * dy);
-          if (d < 160) {
-            const alpha = (1 - d / 160) * 0.35;
-            ctx.strokeStyle = `rgba(200,255,0,${alpha})`;
-            ctx.lineWidth = 0.5;
-            ctx.beginPath(); ctx.moveTo(nodes[i].x, nodes[i].y); ctx.lineTo(nodes[j].x, nodes[j].y); ctx.stroke();
-          }
-        }
-      }
-      // nodes
-      const t = Date.now() / 1000;
-      nodes.forEach(n => {
-        n.x += n.vx; n.y += n.vy;
-        if (n.x < 10 || n.x > W - 10) n.vx *= -1;
-        if (n.y < 10 || n.y > H - 10) n.vy *= -1;
-        const pulse = 0.5 + 0.5 * Math.sin(t * 2 + n.pulse);
-        ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(200,255,0,${0.4 + 0.6 * pulse})`; ctx.fill();
-        // glow
-        const g = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r * 8);
-        g.addColorStop(0, `rgba(200,255,0,${0.08 * pulse})`); g.addColorStop(1, 'transparent');
-        ctx.beginPath(); ctx.arc(n.x, n.y, n.r * 8, 0, Math.PI * 2);
-        ctx.fillStyle = g; ctx.fill();
-      });
-      animId = requestAnimationFrame(drawNet);
-    }
-    drawNet();
-
-    /* ── SEND MAIL ── */
-    function sendMail() {
-      const email = document.getElementById('contact-email').value;
-      const subj = document.getElementById('contact-subject').value || 'Prise de contact — Portfolio';
-      const msg = document.getElementById('contact-msg').value || '';
-      const body = email ? `De : ${email}\n\nMessage :\n${msg}` : msg;
-
-      const mailtoLink = document.createElement('a');
-      mailtoLink.href = `mailto:aminechahid.mohamedelamine@gmail.com?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
-      mailtoLink.click();
-    }
-
-    /* ── TOPOLOGY MAP ── */
-    const skillData = {
-      pentest: {
-        label: 'Pentest', icon: '⚔', x: 180, y: 240, color: '#ff2d55',
-        detail: '<strong>Nmap · Nessus · OpenVAS · Metasploit · Burp Suite</strong> — Audit grey-box SAE 3.04, compromission totale. Rapport 33 pages. Reconnaissance, exploitation CVE, élévation de privilèges, OWASP Top 10 / PTES.'
-      },
-      firewall: {
-        label: 'Firewall', icon: '🛡', x: 100, y: 150, color: '#c8ff00',
-        detail: '<strong>pfSense · iptables · ACL</strong> — VLANs ADMIN/USERS/SERVERS, règles deny-all/permit-by-exception, DMZ, SNAT/DNAT, rate-limiting, logging. Emerging Threats rules avec Suricata.'
-      },
-      ids: {
-        label: 'IDS/IPS', icon: '🔍', x: 270, y: 120, color: '#c8ff00',
-        detail: '<strong>Suricata · Snort · SIEM · EDR</strong> — Déploiement, règles personnalisées, analyse de logs, détection d\'intrusions actives, Threat Hunting, réponse aux incidents (IR/DFIR).'
-      },
-      grc: {
-        label: 'GRC', icon: '📋', x: 380, y: 60, color: '#c8ff00',
-        detail: '<strong>EBIOS RM · ISO 27001 · ISO 27005 · RGPD · NIS2 · DORA</strong> — Analyse de risques DICP, matrice de criticité, audit de conformité, PSSI, plan de remédiation.'
-      },
-      crypto: {
-        label: 'Crypto', icon: '🔐', x: 440, y: 260, color: '#0a84ff',
-        detail: '<strong>RSA · AES · Chiffres affines · MitM · Shor</strong> — TPs R410 : génération de clés RSA, cryptanalyse par fréquence, analyse Man-in-the-Middle, introduction à l\'algorithme de Shor (quantique).'
-      },
-      python: {
-        label: 'Python', icon: '🐍', x: 560, y: 170, color: '#c8ff00',
-        detail: '<strong>Python · Flask · Bash · PowerShell · API REST</strong> — SAE 3.02 Tirelire Connectée (lead équipe 5), app TCP/UDP, automatisation. Scripts réseaux, cron, SSH/rsync.'
-      },
-      linux: {
-        label: 'Linux', icon: '🐧', x: 680, y: 110, color: '#f0ece3',
-        detail: '<strong>Linux Debian / Kali · Windows Server / AD</strong> — Administration système, shell avancé, scripting Bash, gestion des services, permissions, sécurisation, VMware/VirtualBox, Arduino.'
-      },
-      reseau: {
-        label: 'Réseaux', icon: '🌐', x: 760, y: 260, color: '#bf5fff',
-        detail: '<strong>TCP/IP · VLAN · STP · VPN · DMZ · Cisco</strong> — OSPF, BGP, MPLS, RIP, EIGRP, MP-BGP. Routage, commutation, architecture redondante, DHCP, DNS, FTP, VRF. Wireshark, TCPdump.'
-      },
-      osint: {
-        label: 'OSINT', icon: '🕵', x: 610, y: 360, color: '#ff2d55',
-        detail: '<strong>OSINT · CTF · TryHackMe · Root-Me</strong> — Pratique autonome et régulière. Challenges de reconnaissance, exploitation web, forensic, Hydra, SQLmap, John the Ripper.'
-      },
-      telco: {
-        label: 'Télécom', icon: '📡', x: 870, y: 160, color: '#0a84ff',
-        detail: '<strong>GSM · OFDM · QAM · Radio Mobile Online · MATLAB</strong> — Simulations de couverture radio GSM (R404), modulations ASK/BPSK/QAM-16 avec Rohde & Schwarz, analyses MATLAB.'
-      },
-      web: {
-        label: 'Web Dev', icon: '💻', x: 490, y: 410, color: '#f0ece3',
-        detail: '<strong>HTML5 · CSS3 · JavaScript · PHP · SQL</strong> — Développement d\'applications web, portfolios, interfaces client-serveur, MySQL, MariaDB, Apache, LDAP, GLPI.'
-      },
-    };
-    const edges = [
-      ['pentest', 'firewall'], ['pentest', 'ids'], ['pentest', 'osint'], ['pentest', 'grc'],
-      ['firewall', 'ids'], ['firewall', 'reseau'], ['firewall', 'linux'],
-      ['ids', 'reseau'], ['ids', 'grc'], ['crypto', 'python'], ['crypto', 'pentest'],
-      ['python', 'linux'], ['python', 'web'], ['linux', 'reseau'],
-      ['reseau', 'telco'], ['osint', 'web'], ['osint', 'python'], ['grc', 'crypto'],
-    ];
-    const svgEl = document.getElementById('topo-svg');
-    const NS = 'http://www.w3.org/2000/svg';
-    // edges
-    const gEdges = document.createElementNS(NS, 'g');
-    edges.forEach(([a, b]) => {
-      const na = skillData[a], nb = skillData[b];
-      const line = document.createElementNS(NS, 'line');
+  var svgEl = document.getElementById('topo-svg');
+  if (svgEl) {
+    var NS = 'http://www.w3.org/2000/svg';
+    var gEdges = document.createElementNS(NS, 'g');
+    var edgeEls = [];
+    edges.forEach(function (pair) {
+      var na = skillData[pair[0]], nb = skillData[pair[1]];
+      var line = document.createElementNS(NS, 'line');
       line.setAttribute('x1', na.x); line.setAttribute('y1', na.y);
       line.setAttribute('x2', nb.x); line.setAttribute('y2', nb.y);
-      line.setAttribute('stroke', 'rgba(240,236,227,0.08)'); line.setAttribute('stroke-width', '1');
-      line.classList.add('topo-edge'); line.dataset.a = a; line.dataset.b = b;
-      gEdges.appendChild(line);
+      line.setAttribute('stroke', 'rgba(240,236,227,0.1)'); line.setAttribute('stroke-width', '1');
+      line.dataset.a = pair[0]; line.dataset.b = pair[1];
+      gEdges.appendChild(line); edgeEls.push(line);
     });
     svgEl.appendChild(gEdges);
-    // nodes
-    Object.entries(skillData).forEach(([key, s]) => {
-      const g = document.createElementNS(NS, 'g');
+
+    var nodeEls = [];
+    var rings = [];
+    var det = document.getElementById('skill-detail');
+
+    function selectNode(key) {
+      var s = skillData[key];
+      edgeEls.forEach(function (e) {
+        var active = e.dataset.a === key || e.dataset.b === key;
+        e.setAttribute('stroke', active ? s.color : 'rgba(240,236,227,0.1)');
+        e.setAttribute('stroke-width', active ? '2' : '1');
+      });
+      var related = {}; related[key] = true;
+      edges.forEach(function (p) { if (p[0] === key) related[p[1]] = true; if (p[1] === key) related[p[0]] = true; });
+      nodeEls.forEach(function (ng) {
+        ng.style.opacity = related[ng.dataset.key] ? '1' : '0.3';
+        ng.setAttribute('aria-pressed', ng.dataset.key === key ? 'true' : 'false');
+      });
+      det.innerHTML = s.detail; det.classList.add('active');
+    }
+
+    Object.keys(skillData).forEach(function (key) {
+      var s = skillData[key];
+      var g = document.createElementNS(NS, 'g');
       g.setAttribute('class', 'node-group');
-      g.setAttribute('transform', `translate(${s.x},${s.y})`);
+      g.setAttribute('transform', 'translate(' + s.x + ',' + s.y + ')');
+      g.setAttribute('tabindex', '0');
+      g.setAttribute('role', 'button');
+      g.setAttribute('aria-pressed', 'false');
+      g.setAttribute('aria-label', s.label);
       g.dataset.key = key;
-      const outerRing = document.createElementNS(NS, 'circle');
+      var outerRing = document.createElementNS(NS, 'circle');
       outerRing.setAttribute('r', '30'); outerRing.setAttribute('fill', 'transparent');
       outerRing.setAttribute('stroke', s.color); outerRing.setAttribute('stroke-width', '1'); outerRing.setAttribute('opacity', '0.25');
-      outerRing.classList.add('node-ring');
-      const c = document.createElementNS(NS, 'circle');
+      var c = document.createElementNS(NS, 'circle');
       c.setAttribute('r', '22'); c.setAttribute('fill', '#0d1220');
       c.setAttribute('stroke', s.color); c.setAttribute('stroke-width', '1.5');
-      c.classList.add('node-circle');
-      const ico = document.createElementNS(NS, 'text');
-      ico.setAttribute('y', '1'); ico.textContent = s.icon; ico.classList.add('node-icon');
-      const lbl = document.createElementNS(NS, 'text');
-      lbl.setAttribute('y', '42'); lbl.textContent = s.label; lbl.classList.add('node-label');
+      c.setAttribute('class', 'node-circle');
+      var ico = document.createElementNS(NS, 'text');
+      ico.setAttribute('y', '1'); ico.textContent = s.icon; ico.setAttribute('class', 'node-icon');
+      ico.setAttribute('fill', s.color);
+      var lbl = document.createElementNS(NS, 'text');
+      lbl.setAttribute('y', '46'); lbl.textContent = s.label; lbl.setAttribute('class', 'node-label');
       g.appendChild(outerRing); g.appendChild(c); g.appendChild(ico); g.appendChild(lbl);
       svgEl.appendChild(g);
-      g.addEventListener('click', () => {
-        document.querySelectorAll('.topo-edge').forEach(e => {
-          const active = e.dataset.a === key || e.dataset.b === key;
-          e.setAttribute('stroke', active ? s.color : 'rgba(240,236,227,0.08)');
-          e.setAttribute('stroke-width', active ? '2' : '1');
-        });
-        const related = new Set([key]);
-        edges.forEach(([a, b]) => { if (a === key) related.add(b); if (b === key) related.add(a) });
-        document.querySelectorAll('.node-group').forEach(ng => { ng.style.opacity = related.has(ng.dataset.key) ? '1' : '0.25' });
-        const det = document.getElementById('skill-detail');
-        det.innerHTML = s.detail; det.classList.add('active');
+      nodeEls.push(g); rings.push(outerRing);
+      g.addEventListener('click', function () { selectNode(key); });
+      g.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectNode(key); }
       });
     });
-    let pt = 0;
+
+    // Pulsation des anneaux : seulement quand la carte est visible et si les animations sont permises
+    var pt = 0, topoVisible = false, topoRaf = 0;
     function animNodes() {
       pt += 0.018;
-      document.querySelectorAll('.node-ring').forEach((r, i) => {
-        r.setAttribute('opacity', 0.15 + 0.12 * Math.sin(pt + i * 0.7));
-        r.setAttribute('r', 27 + 3 * Math.sin(pt + i * 0.5));
-      });
-      requestAnimationFrame(animNodes);
+      for (var i = 0; i < rings.length; i++) {
+        rings[i].setAttribute('opacity', (0.15 + 0.12 * Math.sin(pt + i * 0.7)).toFixed(3));
+        rings[i].setAttribute('r', (27 + 3 * Math.sin(pt + i * 0.5)).toFixed(2));
+      }
+      topoRaf = requestAnimationFrame(animNodes);
     }
-    animNodes();
+    function updateTopoLoop() {
+      cancelAnimationFrame(topoRaf);
+      if (topoVisible && !reducedMQ.matches && !document.hidden) topoRaf = requestAnimationFrame(animNodes);
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        topoVisible = entries[0].isIntersecting; updateTopoLoop();
+      }).observe(svgEl);
+    }
+    document.addEventListener('visibilitychange', updateTopoLoop);
+    if (reducedMQ.addEventListener) reducedMQ.addEventListener('change', updateTopoLoop);
+  }
 
-    /* ── SCROLL REVEAL ── */
-    const ro = new IntersectionObserver(entries => {
-      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('on') });
+  /* ── APPARITION AU DÉFILEMENT ── */
+  var reveals = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window) || reducedMQ.matches) {
+    reveals.forEach(function (el) { el.classList.add('on'); });
+  } else {
+    var ro = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('on'); ro.unobserve(e.target); } });
     }, { threshold: 0.1 });
-    document.querySelectorAll('.reveal').forEach(el => ro.observe(el));
+    reveals.forEach(function (el) { ro.observe(el); });
+  }
+
+  /* ── SCÈNE 3D (Three.js), chargée après le contenu ── */
+  function canUseWebGL2() {
+    try {
+      var c = document.createElement('canvas');
+      return !!(window.WebGL2RenderingContext && c.getContext('webgl2'));
+    } catch (e) { return false; }
+  }
+  function lowBandwidth() {
+    var c = navigator.connection;
+    return !!(c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || '')));
+  }
+  function startGlobe() {
+    var container = document.getElementById('hero-visual');
+    var canvas = document.getElementById('globe-canvas');
+    if (!container || !canvas || !canUseWebGL2() || lowBandwidth()) return; // le repli SVG reste affiché
+    import('./js/hero-globe.js')
+      .then(function (m) { return m.start({ container: container, canvas: canvas, reducedMotion: reducedMQ }); })
+      .then(function () { root.classList.add('webgl-on'); })
+      .catch(function (err) { if (window.console) console.warn('Scène 3D indisponible, repli statique :', err); });
+  }
+  function whenIdle(cb) {
+    if ('requestIdleCallback' in window) requestIdleCallback(cb, { timeout: 1500 });
+    else setTimeout(cb, 200);
+  }
+  if (document.readyState === 'complete') whenIdle(startGlobe);
+  else window.addEventListener('load', function () { whenIdle(startGlobe); });
+})();

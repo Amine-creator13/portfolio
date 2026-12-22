@@ -1,6 +1,6 @@
 /*
- * Figure 1 de la page de garde : globe imprimé à l'encre (trame de demi-teinte sur les
- * continents réels), graticule, Paris et Marseille cerclés à l'encre rouge.
+ * Globe de la page de garde : trame de demi-teinte sur les continents réels (Natural Earth 1:110m,
+ * domaine public), éclairée de côté, graticule, Paris et Marseille cerclés de rouge.
  * Three.js r188 (licence MIT, voir vendor/three.LICENSE.txt).
  * - Pause quand la figure n'est pas visible ou que l'onglet est caché.
  * - Animations coupées : une image fixe (le glisser pour pivoter reste possible).
@@ -13,8 +13,8 @@ import {
 import { LAND_MASK } from './land-mask.js';
 
 const D2R = Math.PI / 180;
-const INK = 'vec3(0.024, 0.035, 0.059)';
-const RED = 'vec3(0.843, 0.149, 0.239)';
+const LIGHT = 'vec3(0.941, 0.925, 0.890)';
+const RED = 'vec3(1.0, 0.325, 0.392)';
 
 // Zones de recherche d'Amine
 const CITIES = [
@@ -52,7 +52,7 @@ export async function start({ container, canvas, reducedMotion, pins = {} }) {
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(28, 1, 0.1, 50);
-  camera.position.set(0, 0, 5.7);
+  camera.position.set(0, 0, 4.55);
 
   // Continents : trame de points dont la taille suit l'orientation (effet demi-teinte)
   const land = landTest();
@@ -70,19 +70,20 @@ export async function start({ container, canvas, reducedMotion, pins = {} }) {
     transparent: true,
     depthWrite: false,
     uniforms: { uPx: { value: 1 }, uScale: { value: 1 } },
-    vertexShader: `uniform float uPx; uniform float uScale; varying float vF;
+    vertexShader: `uniform float uPx; uniform float uScale; varying float vF; varying float vL;
       void main() {
         vec3 n = normalize(mat3(modelViewMatrix) * position);
         vF = n.z;
+        vL = smoothstep(-0.25, 0.95, dot(n, normalize(vec3(0.5, 0.5, 0.7))));
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        gl_PointSize = uPx * uScale * (0.5 + 2.2 * max(n.z, 0.0));
+        gl_PointSize = uPx * uScale * (0.6 + 1.5 * max(n.z, 0.0) + 0.9 * vL);
       }`,
-    fragmentShader: `varying float vF;
+    fragmentShader: `varying float vF; varying float vL;
       void main() {
         if (vF < 0.02) discard;
         vec2 p = gl_PointCoord - 0.5;
         if (dot(p, p) > 0.25) discard;
-        gl_FragColor = vec4(${INK}, 0.9);
+        gl_FragColor = vec4(${LIGHT}, 0.16 + 0.74 * vL);
       }`
   });
 
@@ -100,7 +101,7 @@ export async function start({ container, canvas, reducedMotion, pins = {} }) {
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       }`,
     fragmentShader: `varying float vF;
-      void main() { if (vF < 0.0) discard; gl_FragColor = vec4(${INK}, 0.16); }`
+      void main() { if (vF < 0.0) discard; gl_FragColor = vec4(${LIGHT}, 0.13); }`
   });
 
   // Repères des villes : cercle, point et onde à l'encre rouge
@@ -142,12 +143,12 @@ export async function start({ container, canvas, reducedMotion, pins = {} }) {
   for (let i = 0; i < 160; i++) { const a = (i / 160) * Math.PI * 2; ring.push(Math.cos(a), Math.sin(a), 0); }
   scene.add(new LineLoop(geometry(ring), new ShaderMaterial({
     vertexShader: 'void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `void main() { gl_FragColor = vec4(${INK}, 1.0); }`
+    fragmentShader: `void main() { gl_FragColor = vec4(${LIGHT}, 0.55); }`
   })));
 
   // Orientation : l'Europe face au lecteur
-  const BASE_YAW = -CITIES[0].lon * D2R - 0.18;
-  const BASE_TILT = 0.62;
+  const BASE_YAW = -CITIES[0].lon * D2R + 0.24;
+  const BASE_TILT = 0.98;
   let yaw = 0, tiltX = BASE_TILT, vYaw = 0, vTilt = 0;
   let dragging = false, lastX = 0, lastY = 0, t0 = performance.now(), clock = 0;
 
@@ -163,13 +164,13 @@ export async function start({ container, canvas, reducedMotion, pins = {} }) {
     camera.updateProjectionMatrix();
     const px = renderer.getPixelRatio();
     dotMat.uniforms.uPx.value = px;
-    dotMat.uniforms.uScale.value = Math.min(1.25, Math.max(0.75, w / 460));
+    dotMat.uniforms.uScale.value = Math.min(1.35, Math.max(0.75, w / 480));
     cityMat.uniforms.uPx.value = px;
   }
 
   function render() {
     const still = reducedMotion.matches;
-    spin.rotation.y = BASE_YAW + yaw + (still ? 0 : Math.sin(clock * 0.12) * 0.5);
+    spin.rotation.y = BASE_YAW + yaw + (still ? 0 : Math.sin(clock * 0.12) * 0.22);
     tilt.rotation.x = tiltX;
     cityMat.uniforms.uT.value = still ? 0.4 : clock;
     scene.updateMatrixWorld();
@@ -217,6 +218,7 @@ export async function start({ container, canvas, reducedMotion, pins = {} }) {
       yaw += vYaw; tiltX = Math.min(1.25, Math.max(-0.3, tiltX + vTilt));
       vYaw *= 0.92; vTilt *= 0.92;
       tiltX += (BASE_TILT - tiltX) * Math.min(1, dt * 0.8);
+      yaw -= yaw * Math.min(1, dt * 0.35); // après un glisser, l'Europe revient doucement de face
     }
     render();
     raf = requestAnimationFrame(frame);

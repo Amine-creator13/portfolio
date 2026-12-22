@@ -238,6 +238,7 @@
       <div class="film-stage">
         <canvas id="film-canvas" aria-hidden="true"></canvas>
         <h2 class="film-h" id="film-h">L'audit en cinq étapes</h2>
+        <p class="film-play" hidden><button type="button" class="btn" data-motion-on>Lancer le film 3D</button><span>Votre système demande moins d'animations, donc le film est à l'arrêt.</span></p>
         <ol class="film-steps">
           <li class="fs">
             <h3>Deux machines à auditer.</h3>
@@ -394,7 +395,7 @@
             <button type="submit" class="btn btn--acid">Renvoyer le paquet</button>
           </form>
           <div class="fw-main">
-            <div class="fw-stage" id="fw-stage"><canvas id="fw-canvas" aria-hidden="true"></canvas></div>
+            <div class="fw-stage" id="fw-stage"><canvas id="fw-canvas" aria-hidden="true"></canvas><span class="fw-load" aria-hidden="true">La vue 3D arrive…</span></div>
             <p class="fw-verdict" id="fw-verdict" role="status"></p>
             <p class="fw-why" id="fw-why"></p>
             <div class="fw-lists">

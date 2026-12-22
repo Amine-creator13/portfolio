@@ -13,7 +13,8 @@
     addEventListener: function (type, fn) { this._fns.push(fn); },
     removeEventListener: function () { }
   };
-  function storedMotion() { try { return localStorage.getItem('motion'); } catch (e) { return null; } }
+  var forced = null; // si le navigateur refuse localStorage, le choix vaut pour cette visite
+  function storedMotion() { try { return localStorage.getItem('motion') || forced; } catch (e) { return forced; } }
   function computeReduced() { var p = storedMotion(); return p ? p === 'off' : osReduceMQ.matches; }
   var motionBtn = document.querySelector('.motion-toggle');
   function applyMotion() {
@@ -32,10 +33,20 @@
   if (osReduceMQ.addEventListener) osReduceMQ.addEventListener('change', applyMotion);
   if (motionBtn) {
     motionBtn.addEventListener('click', function () {
-      try { localStorage.setItem('motion', reducedMQ.matches ? 'on' : 'off'); } catch (e) { }
+      var next = reducedMQ.matches ? 'on' : 'off';
+      try { localStorage.setItem('motion', next); } catch (e) { forced = next; }
       applyMotion();
     });
   }
+  var playBtn = document.querySelector('[data-motion-on]');
+  if (playBtn) playBtn.addEventListener('click', function () {
+    try { localStorage.setItem('motion', 'on'); } catch (e) { forced = 'on'; }
+    applyMotion();
+    if (!film) return;
+    film.setAttribute('tabindex', '-1');
+    film.focus({ preventScroll: true });
+    window.scrollTo(0, film.getBoundingClientRect().top + window.scrollY - 54);
+  });
   function animOK() { return !reducedMQ.matches; }
 
   /* ── DATE D'ÉDITION DU RAPPORT ── */
@@ -77,7 +88,7 @@
     var os = /Windows NT 10/.test(ua) ? 'Windows 10 ou 11' : /Windows/.test(ua) ? 'Windows'
       : /iPhone|iPad/.test(ua) ? 'iOS' : /Mac OS X/.test(ua) ? 'macOS' : /Android/.test(ua) ? 'Android'
         : /CrOS/.test(ua) ? 'ChromeOS' : /Linux/.test(ua) ? 'Linux' : 'non identifié';
-    var br = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox'
+    var br = navigator.brave ? 'Brave' : /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox'
       : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'non identifié';
     var ver = (ua.match(/(?:Edg|OPR|Firefox|Chrome)\/(\d+)/) || ua.match(/Version\/(\d+)/) || [])[1];
     var mq = function (q) { return window.matchMedia(q).matches; };
@@ -489,7 +500,10 @@
     if (webgl2 === null) {
       try {
         var c = document.createElement('canvas');
-        webgl2 = !!(window.WebGL2RenderingContext && c.getContext('webgl2'));
+        var test = window.WebGL2RenderingContext && c.getContext('webgl2');
+        webgl2 = !!test;
+        var lose = test && test.getExtension('WEBGL_lose_context');
+        if (lose) lose.loseContext(); // rend sa place : les navigateurs limitent le nombre de contextes
       } catch (e) { webgl2 = false; }
     }
     return webgl2;
@@ -560,7 +574,11 @@
         api.onLost(function () { filmDead = true; off(); });
       }).catch(function (e) { filmDead = true; off(); warn(e); });
     };
+    // Mouvement réduit par le système ou coupé ici : la page propose de lancer le film quand même
+    var invite = film.querySelector('.film-play');
     var sync = function () {
+      invite.hidden = filmDead || animOK() || !scenesAllowed();
+      invite.lastChild.textContent = storedMotion() ? 'Les animations sont coupées.' : 'Votre système demande moins d\'animations, donc le film est à l\'arrêt.';
       if (filmDead || !animOK() || !scenesAllowed()) { off(); return; }
       film.classList.add('film--live');
       if (filmApi) filmApi.setActive(true);
@@ -606,14 +624,19 @@
   function startFirewall() {
     if (!fw || !scenesAllowed()) return; // la liste des règles et le verdict suffisent
     var go = function () {
-      fw.classList.add('fw--gl');
+      // La place est réservée pendant le chargement ; au-delà de 12 s, la liste des règles suffit
+      fw.classList.add('fw--wait');
+      var late = setTimeout(function () { fw.classList.remove('fw--wait'); }, 12000);
       import('./js/firewall.js').then(function (m) {
         return m.start({ stage: document.getElementById('fw-stage'), canvas: document.getElementById('fw-canvas'), reducedMotion: reducedMQ });
       }).then(function (api) {
+        clearTimeout(late);
+        fw.classList.remove('fw--wait');
+        fw.classList.add('fw--gl');
         fwScene = api;
         api.onLost(function () { fwScene = null; fw.classList.remove('fw--gl'); });
         api.play(fwLast);
-      }).catch(function (e) { fw.classList.remove('fw--gl'); warn(e); });
+      }).catch(function (e) { clearTimeout(late); fw.classList.remove('fw--wait', 'fw--gl'); warn(e); });
     };
     if (!hasIO) { go(); return; }
     new IntersectionObserver(function (e, io) {

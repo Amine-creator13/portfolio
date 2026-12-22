@@ -1468,7 +1468,42 @@ mark {
   opacity: 1
 }
 
-.js .fw:not(.fw--gl) .fw-stage {
+.fw-load {
+  display: none;
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  color: var(--on-70)
+}
+
+.fw--wait .fw-load {
+  display: flex
+}
+
+.film-play {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin: 20px 0 8px
+}
+
+.film-play[hidden] {
+  display: none
+}
+
+.film-play .btn {
+  background: var(--acid);
+  border-color: var(--acid);
+  color: var(--ink)
+}
+
+.film:focus {
+  outline: none
+}
+
+.js .fw:not(.fw--gl):not(.fw--wait) .fw-stage {
   height: 24px
 }
 
@@ -2546,7 +2581,7 @@ ul.tl-body li {
     margin-top: 0;
     padding-top: 32px
   }
-  .night::after, .film::before, .film::after, #film-canvas, .film .film-bar, .runhead, .skip-link, .mail-form, .fig1, .fw-ctl, .fw-stage, .fw-tests, .lock-wrap, .btn--text {
+  .night::after, .film::before, .film::after, #film-canvas, .film .film-bar, .film-play, .runhead, .skip-link, .mail-form, .fig1, .fw-ctl, .fw-stage, .fw-tests, .lock-wrap, .btn--text {
     display: none !important
   }
   .js .fw-rules:not(.on) {

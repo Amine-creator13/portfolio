@@ -102,13 +102,13 @@
     printout.appendChild(foot);
   }
 
-  /* ── APPARITIONS À LA LECTURE (titres, surligneur, tampon, caviardage, reconnaissance) ── */
+  /* ── APPARITIONS À LA LECTURE (titres, surligneur, tampon, reconnaissance) ── */
   function printRows() {
     if (!printout) return;
     var rs = printout.querySelectorAll('.row');
     rs.forEach(function (r, i) { setTimeout(function () { r.classList.add('on'); }, animOK() ? 110 * i : 0); });
   }
-  var watched = document.querySelectorAll('.reveal, mark, .stamp, .redact, #printout');
+  var watched = document.querySelectorAll('.reveal, mark, .stamp, #printout');
   if (!hasIO) {
     watched.forEach(function (el) { el.classList.add('on'); });
     printRows();
@@ -127,10 +127,29 @@
   /* ── NUMÉRO DE PAGE DANS L'EN-TÊTE ── */
   var pgNow = document.getElementById('pg-now');
   var pages = document.querySelectorAll('[data-pg]');
+  var navLinks = document.querySelectorAll('.rh-nav a');
   function updatePage() {
     var mark = window.innerHeight * 0.45, p = '1';
     pages.forEach(function (s) { if (s.getBoundingClientRect().top < mark) p = s.getAttribute('data-pg'); });
-    if (pgNow && pgNow.textContent !== p) pgNow.textContent = p;
+    if (pgNow && pgNow.textContent !== p) {
+      pgNow.textContent = p;
+      var id = null;
+      pages.forEach(function (s) { if (s.getAttribute('data-pg') === p) id = s.id === 'film' ? 'projects' : s.id; });
+      navLinks.forEach(function (a) {
+        if (a.getAttribute('href') === '#' + id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+      });
+    }
+  }
+
+  /* ── SOMMAIRE MOBILE : se referme après un choix, avec Échap ou un clic ailleurs ── */
+  var toc = document.querySelector('.toc');
+  if (toc) {
+    document.addEventListener('click', function (e) {
+      if (toc.open && (!toc.contains(e.target) || e.target.closest('a'))) toc.open = false;
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && toc.open) { toc.open = false; toc.querySelector('summary').focus(); }
+    });
   }
 
   /* ── CARTE DES COMPÉTENCES (uniquement ce qui figure dans les CV et les projets) ── */
@@ -376,7 +395,75 @@
       .catch(warn);
   }
 
-  // 2. Cadenas ASCII de la fin du rapport, chargé à l'approche de la section
+  // 2. Film du constat n° 01. La hauteur est réservée tout de suite, pour que la page ne saute pas ;
+  //    la scène se charge à l'approche. Sans animation ou sans WebGL, les étapes restent en liste.
+  var film = document.getElementById('film');
+  var FILM = [[-1, 0.13], [0.17, 0.51], [0.52, 0.596], [0.592, 0.782], [0.835, 2]]; // apparition de chaque texte
+  var CHAP = [0, 0.15, 0.5, 0.64, 0.77, 1];                                         // bornes des chapitres
+  var CHAP_GO = [0, 0.47, 0.56, 0.7, 1];                                            // image visée par chaque bouton
+  var filmApi = null, filmAsked = false, filmDead = false;
+  function setupFilm() {
+    if (!film) return;
+    var stage = film.querySelector('.film-stage');
+    var steps = film.querySelectorAll('.fs'), chaps = film.querySelectorAll('.film-chap button');
+    var nCount = document.getElementById('film-count'), nPages = document.getElementById('film-pages');
+    var off = function () {
+      film.classList.remove('film--live');
+      film.removeAttribute('data-scene');
+      steps.forEach(function (el) { el.style.cssText = ''; });
+      nCount.textContent = '15'; nPages.textContent = '33';
+      if (filmApi) filmApi.setActive(false);
+    };
+    var draw = function (t, st) {
+      if (!film.classList.contains('film--live')) return;
+      steps.forEach(function (el, i) {
+        var a = FILM[i][0], b = FILM[i][1];
+        var o = Math.max(0, Math.min(1, (t - a) / 0.022, (b - t) / 0.022));
+        el.style.opacity = o.toFixed(3);
+        el.style.visibility = o > 0.01 ? 'visible' : 'hidden';
+        el.style.transform = i === 3 ? '' : 'translateY(' + ((t < a + 0.022 ? 1 - o : o - 1) * 26).toFixed(1) + 'px)';
+      });
+      var sc = t < 0.594 ? 1 : t < 0.785 ? 4 : 5;
+      if (film.dataset.scene !== String(sc)) film.dataset.scene = sc;
+      chaps.forEach(function (c, i) {
+        c.style.setProperty('--p', Math.max(0, Math.min(1, (t - CHAP[i]) / (CHAP[i + 1] - CHAP[i]))).toFixed(3));
+      });
+      if (t < 0.7) nCount.textContent = st.count; else nPages.textContent = st.pages;
+    };
+    var load = function () {
+      if (filmAsked) return;
+      filmAsked = true;
+      import('./js/audit-film.js').then(function (m) {
+        return m.start({ section: film, stage: stage, canvas: document.getElementById('film-canvas'), onUpdate: draw });
+      }).then(function (api) {
+        filmApi = api;
+        api.setActive(animOK());
+        api.onLost(function () { filmDead = true; off(); });
+      }).catch(function (e) { filmDead = true; off(); warn(e); });
+    };
+    var sync = function () {
+      if (filmDead || !animOK() || !scenesAllowed()) { off(); return; }
+      film.classList.add('film--live');
+      if (filmApi) filmApi.setActive(true);
+      else draw(0, { count: 0, pages: 0 }); // premier texte lisible avant l'arrivée de la scène
+    };
+    if (hasIO) {
+      new IntersectionObserver(function (e, io) {
+        if (e[0].isIntersecting && film.classList.contains('film--live')) { io.disconnect(); load(); }
+      }, { rootMargin: '1500px 0px' }).observe(film);
+    }
+    chaps.forEach(function (c, i) {
+      c.addEventListener('click', function () {
+        var top = film.getBoundingClientRect().top + window.scrollY - 54;
+        window.scrollTo({ top: top + CHAP_GO[i] * (film.offsetHeight - stage.offsetHeight), behavior: 'smooth' });
+      });
+    });
+    reducedMQ.addEventListener('change', function () { sync(); if (film.classList.contains('film--live')) load(); });
+    sync();
+  }
+  setupFilm();
+
+  // 3. Cadenas ASCII de la fin du rapport, chargé à l'approche de la section
   function startLock() {
     var wrap = document.getElementById('lock-wrap');
     var canvas = document.getElementById('lock-canvas');

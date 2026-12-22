@@ -13,6 +13,11 @@
   <meta property="og:type" content="profile" />
   <meta property="og:locale" content="fr_FR" />
   <meta property="og:url" content="https://amine-creator13.github.io/portfolio/" />
+  <meta property="og:image" content="https://amine-creator13.github.io/portfolio/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Rapport d'audit : Amine Chahid Mohamed Elamine, stage en février 2027, alternance en septembre 2027" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta property="og:title" content="Amine Chahid MOHAMED ELAMINE — Étudiant en cybersécurité" />
   <meta property="og:description"
     content="BUT 3 R&T, parcours Cybersécurité. Stage de 14 à 16 semaines à partir de février 2027, alternance à partir de septembre 2027." />
@@ -74,15 +79,25 @@
     <nav aria-label="Navigation principale">
       <ul class="rh-nav">
         <li><a href="#about"><i>§1</i> À propos</a></li>
-        <li><a href="#skills"><i>§2</i> Compétences</a></li>
-        <li><a href="#projects"><i>§3</i> Projets</a></li>
+        <li><a href="#projects"><i>§2</i> Projets</a></li>
+        <li><a href="#skills"><i>§3</i> Compétences</a></li>
         <li><a href="#parcours"><i>§4</i> Parcours</a></li>
         <li><a href="#contact"><i>§5</i> Contact</a></li>
       </ul>
     </nav>
     <div class="rh-r">
-      <span class="rh-pg" aria-hidden="true">p. <b id="pg-now">1</b>/7</span>
+      <span class="rh-pg" aria-hidden="true">p. <b id="pg-now">1</b>/8</span>
       <button type="button" class="motion-toggle" aria-pressed="true"><span class="mt-dot" aria-hidden="true"></span>Animations</button>
+      <details class="toc">
+        <summary>Sommaire</summary>
+        <nav aria-label="Sommaire">
+          <a href="#about"><i>§1</i>À propos</a>
+          <a href="#projects"><i>§2</i>Projets</a>
+          <a href="#skills"><i>§3</i>Compétences</a>
+          <a href="#parcours"><i>§4</i>Parcours</a>
+          <a href="#contact"><i>§5</i>Contact</a>
+        </nav>
+      </details>
     </div>
   </header>
 
@@ -91,7 +106,7 @@
     <!-- PAGE DE GARDE -->
     <section id="hero" class="cover" data-pg="1">
       <div class="cover-l">
-        <p class="cover-meta"><span>Classification : diffusion libre</span><span>Édité le <time id="today">22/12/2026</time></span></p>
+        <p class="cover-meta"><span>Classification : diffusion libre</span><span>Consulté le <time id="today">22/12/2026</time></span></p>
         <p class="obj"><span>Objet</span><span>Candidature — stage (février 2027) · alternance (septembre 2027)</span></p>
         <h1 class="cover-name">Amine Chahid <em>Mohamed Elamine</em></h1>
         <p class="lede">Étudiant en cybersécurité&nbsp;: SOC, <mark>test d'intrusion</mark>, audit de sécurité.</p>
@@ -170,7 +185,7 @@
       </div>
       <div class="recon">
         <div>
-          <h2 class="sec-h reveal">Avant même de lire, <em>votre navigateur</em> m'a renseigné.</h2>
+          <h2 class="sec-h reveal">Avant même de lire, votre navigateur m'a renseigné.</h2>
           <p class="sec-intro reveal">C'est la première phase d'un test d'intrusion&nbsp;: la reconnaissance. Voici ce que cette page lit sur votre poste, en direct.</p>
           <p class="note reveal">Rien n'est envoyé ni enregistré&nbsp;: tout est lu et affiché dans votre navigateur, puis oublié quand vous fermez la page.</p>
         </div>
@@ -188,7 +203,7 @@
         <span class="sec-label">À propos</span>
       </div>
       <div>
-        <h2 class="sec-h reveal">Synthèse <em>de l'auditeur</em></h2>
+        <h2 class="sec-h reveal">Synthèse de l'auditeur</h2>
         <div class="about-grid">
           <div class="about-body reveal">
             <p>Je suis <strong>Amine Chahid MOHAMED ELAMINE</strong>, étudiant en 3<sup>e</sup> année de BUT Réseaux &amp;
@@ -228,112 +243,52 @@
       </div>
     </section>
 
-    <!-- § 2 PÉRIMÈTRE (COMPÉTENCES) -->
-    <section id="skills" class="sec" data-pg="4">
-      <div class="sec-side">
-        <span class="sec-kind">Chapitre</span>
-        <span class="sec-num">§ 2</span>
-        <span class="sec-label">Compétences</span>
-      </div>
-      <div>
-        <h2 class="sec-h reveal">Périmètre <em>de compétences</em></h2>
-        <figure class="fig2 reveal">
-          <div class="topo-wrap">
-            <svg id="topo-svg" viewBox="0 0 1100 470" preserveAspectRatio="xMidYMid meet" role="group"
-              aria-label="Carte des compétences"></svg>
+    <!-- PLANCHE : LE FILM DU CONSTAT N° 01 (js/audit-film.js ; sans animation, les cinq étapes s'affichent en liste) -->
+    <section id="film" class="film" data-pg="4" aria-labelledby="film-h">
+      <div class="film-stage">
+        <canvas id="film-canvas" aria-hidden="true"></canvas>
+        <h2 class="film-h" id="film-h">Constat n° 01, l'audit en cinq étapes</h2>
+        <ol class="film-steps">
+          <li class="fs">
+            <h3>Deux machines à auditer.</h3>
+            <p>Un lab en boîte grise&nbsp;: Windows XP et Metasploitable&nbsp;2.<span class="film-only"> Faites défiler pour lancer l'audit.</span></p>
+          </li>
+          <li class="fs">
+            <h3><span class="fs-num" id="film-count" aria-hidden="true">15</span> <span class="sr-only">15</span> vulnérabilités critiques.</h3>
+            <p>Trouvées avec Nmap, Nessus et Burp Suite. Une colonne par vulnérabilité, haute de 10 comme son score CVSS.</p>
+          </li>
+          <li class="fs">
+            <h3>EternalBlue, MS08-067.</h3>
+            <p>Deux failles exploitées avec Metasploit, jusqu'aux droits les plus élevés.</p>
+          </li>
+          <li class="fs fs--full">
+            <h3><span>SYSTEM</span> <span>root</span></h3>
+            <p>Compromission totale du lab, puis persistance.</p>
+          </li>
+          <li class="fs">
+            <h3><span class="fs-num" id="film-pages" aria-hidden="true">33</span> <span class="sr-only">33</span> pages de rapport.</h3>
+            <p>Analyse de risques EBIOS RM et plan de remédiation priorisé.</p>
+            <a class="btn" href="https://drive.google.com/drive/folders/1UEnw8GQ3eQhEYMG-lklD8g68oJj9WrDt?usp=drive_link" target="_blank" rel="noopener">Lire le rapport d'audit</a>
+          </li>
+        </ol>
+        <div class="film-bar">
+          <div class="film-chap" role="group" aria-label="Étapes du film">
+            <button type="button">Périmètre</button><button type="button">Scan</button><button type="button">Exploitation</button><button type="button">Accès</button><button type="button">Rapport</button>
           </div>
-          <figcaption><b>Fig. 2</b><span>Carte des compétences. Cliquez sur un nœud (ou Tab puis Entrée) pour voir ses liens et les preuves.</span></figcaption>
-        </figure>
-        <div class="skill-detail" id="skill-detail" aria-live="polite">Sélectionnez un nœud dans la carte.</div>
-
-        <div class="comp-grid">
-          <div class="comp-card">
-            <div class="comp-top"><span class="comp-n">2.1</span><h3 class="comp-cat">Sécurité offensive</h3><span class="comp-verb comp-verb--red">Attaquer</span></div>
-            <ul class="comp-list">
-              <li>Test d'intrusion boîte grise et boîte noire (PTES, OWASP Top 10)</li>
-              <li>Nmap · Nessus · OpenVAS · Metasploit · Burp Suite</li>
-              <li>Hydra · SQLmap · John the Ripper</li>
-              <li>OSINT · Kali Linux · CTF (TryHackMe, Root-Me)</li>
-            </ul>
-          </div>
-          <div class="comp-card">
-            <div class="comp-top"><span class="comp-n">2.2</span><h3 class="comp-cat">Défense et SOC</h3><span class="comp-verb">Défendre</span></div>
-            <ul class="comp-list">
-              <li>IDS/IPS Suricata (règles Emerging Threats) · Snort</li>
-              <li>SIEM · EDR · Threat Hunting · honeypot</li>
-              <li>Réponse à incident (DFIR) · forensics</li>
-              <li>Wireshark · TCPdump · analyse PCAP, de journaux et d'alertes</li>
-            </ul>
-          </div>
-          <div class="comp-card">
-            <div class="comp-top"><span class="comp-n">2.3</span><h3 class="comp-cat">Gouvernance et conformité</h3><span class="comp-verb">Gouverner</span></div>
-            <ul class="comp-list">
-              <li>Analyse de risques EBIOS RM</li>
-              <li>ISO 27001 · ISO 27005 · PSSI</li>
-              <li>RGPD · NIS2 · DORA</li>
-              <li>Rapport d'audit et plan de remédiation priorisé</li>
-            </ul>
-          </div>
-          <div class="comp-card">
-            <div class="comp-top"><span class="comp-n">2.4</span><h3 class="comp-cat">Réseaux</h3><span class="comp-verb">Connecter</span></div>
-            <ul class="comp-list">
-              <li>VLAN · routage inter-VLAN · STP redondant</li>
-              <li>VPN · DMZ · PKI · pfSense</li>
-              <li>OSPF · BGP · MPLS · RIP · EIGRP · MP-BGP · VRF</li>
-              <li>DNS · DHCP · FTP · Samba · NFS</li>
-              <li>Architecture multi-sites, approche Zero Trust</li>
-            </ul>
-          </div>
-          <div class="comp-card">
-            <div class="comp-top"><span class="comp-n">2.5</span><h3 class="comp-cat">Systèmes</h3><span class="comp-verb">Administrer</span></div>
-            <ul class="comp-list">
-              <li>Windows Server · Active Directory · LDAP</li>
-              <li>Linux Debian · Kali</li>
-              <li>Serveurs virtualisés · NAS</li>
-              <li>MySQL · MariaDB · Apache · GLPI</li>
-            </ul>
-          </div>
-          <div class="comp-card">
-            <div class="comp-top"><span class="comp-n">2.6</span><h3 class="comp-cat">Scripting et développement</h3><span class="comp-verb">Développer</span></div>
-            <ul class="comp-list">
-              <li>Python · Flask · API REST · SQLite</li>
-              <li>Bash · PowerShell · cron · SSH · rsync</li>
-              <li>HTML · CSS · JavaScript · PHP</li>
-              <li>Arduino · Git · GitHub</li>
-            </ul>
-          </div>
-          <div class="comp-card">
-            <div class="comp-top"><span class="comp-n">2.7</span><h3 class="comp-cat">Télécommunications</h3><span class="comp-verb">Transmettre</span></div>
-            <ul class="comp-list">
-              <li>Couverture radio GSM (R404) avec Radio Mobile Online</li>
-              <li>Modulations ASK, BPSK, QAM-16 · OFDM</li>
-              <li>Mesures sur appareils Rohde &amp; Schwarz</li>
-              <li>Analyses MATLAB</li>
-            </ul>
-          </div>
-          <div class="comp-card">
-            <div class="comp-top"><span class="comp-n">2.8</span><h3 class="comp-cat">Gestion de projet</h3><span class="comp-verb">Piloter</span></div>
-            <ul class="comp-list">
-              <li>Chef d'une équipe de 5 (Tirelire connectée)</li>
-              <li>Méthode agile · Trello · GitHub</li>
-              <li>Revues de code</li>
-              <li>Documentation technique · rapports d'audit</li>
-            </ul>
-          </div>
+          <a href="#projects">Passer le film ↓</a>
         </div>
-        <p class="soft-skills"><span>Savoir-être</span> rigueur · discrétion · autonomie · fiabilité · travail en équipe</p>
       </div>
     </section>
 
-    <!-- § 3 CONSTATS (PROJETS) -->
+    <!-- § 2 CONSTATS (PROJETS) -->
     <section id="projects" class="sec" data-pg="5">
       <div class="sec-side">
         <span class="sec-kind">Chapitre</span>
-        <span class="sec-num">§ 3</span>
+        <span class="sec-num">§ 2</span>
         <span class="sec-label">Projets</span>
       </div>
       <div>
-        <h2 class="sec-h reveal">Constats <em>— ce que j'ai fait, et prouvé</em></h2>
+        <h2 class="sec-h reveal">Six constats, preuves à l'appui</h2>
         <p class="sec-intro reveal">Chaque projet est présenté comme un constat d'audit&nbsp;: contexte, travail réalisé, livrable.</p>
 
         <article class="finding finding--main reveal">
@@ -348,7 +303,7 @@
             <dl class="f-rows">
               <div><dt>Périmètre</dt><dd>Lab Windows XP et Metasploitable 2.</dd></div>
               <div><dt>Méthode</dt><dd>Reconnaissance et scans avec Nmap, Nessus et Burp Suite&nbsp;: <mark>15 vulnérabilités critiques (CVSS 10.0)</mark> identifiées.</dd></div>
-              <div><dt>Résultat</dt><dd>Exploitation d'EternalBlue et de MS08-067 avec Metasploit jusqu'aux <span class="redact">droits SYSTEM et root</span>, puis persistance.</dd></div>
+              <div><dt>Résultat</dt><dd>Exploitation d'EternalBlue et de MS08-067 avec Metasploit jusqu'aux droits SYSTEM et root, puis persistance.</dd></div>
               <div><dt>Livrable</dt><dd>Rapport d'audit de 33 pages&nbsp;: analyse de risques EBIOS RM et plan de remédiation priorisé.</dd></div>
             </dl>
           </div>
@@ -430,15 +385,111 @@
       </div>
     </section>
 
+    <!-- § 3 PÉRIMÈTRE (COMPÉTENCES) -->
+    <section id="skills" class="sec" data-pg="6">
+      <div class="sec-side">
+        <span class="sec-kind">Chapitre</span>
+        <span class="sec-num">§ 3</span>
+        <span class="sec-label">Compétences</span>
+      </div>
+      <div>
+        <h2 class="sec-h reveal">Ce que je sais faire</h2>
+        <div class="comp-grid">
+          <div class="comp-card">
+            <div class="comp-top"><span class="comp-n">3.1</span><h3 class="comp-cat">Sécurité offensive</h3><span class="comp-verb comp-verb--red">Attaquer</span></div>
+            <ul class="comp-list">
+              <li>Test d'intrusion boîte grise et boîte noire (PTES, OWASP Top 10)</li>
+              <li>Nmap · Nessus · OpenVAS · Metasploit · Burp Suite</li>
+              <li>Hydra · SQLmap · John the Ripper</li>
+              <li>OSINT · Kali Linux · CTF (TryHackMe, Root-Me)</li>
+            </ul>
+          </div>
+          <div class="comp-card">
+            <div class="comp-top"><span class="comp-n">3.2</span><h3 class="comp-cat">Défense et SOC</h3><span class="comp-verb">Défendre</span></div>
+            <ul class="comp-list">
+              <li>IDS/IPS Suricata (règles Emerging Threats) · Snort</li>
+              <li>SIEM · EDR · Threat Hunting · honeypot</li>
+              <li>Réponse à incident (DFIR) · forensics</li>
+              <li>Wireshark · TCPdump · analyse PCAP, de journaux et d'alertes</li>
+            </ul>
+          </div>
+          <div class="comp-card">
+            <div class="comp-top"><span class="comp-n">3.3</span><h3 class="comp-cat">Gouvernance et conformité</h3><span class="comp-verb">Gouverner</span></div>
+            <ul class="comp-list">
+              <li>Analyse de risques EBIOS RM</li>
+              <li>ISO 27001 · ISO 27005 · PSSI</li>
+              <li>RGPD · NIS2 · DORA</li>
+              <li>Rapport d'audit et plan de remédiation priorisé</li>
+            </ul>
+          </div>
+          <div class="comp-card">
+            <div class="comp-top"><span class="comp-n">3.4</span><h3 class="comp-cat">Réseaux</h3><span class="comp-verb">Connecter</span></div>
+            <ul class="comp-list">
+              <li>VLAN · routage inter-VLAN · STP redondant</li>
+              <li>VPN · DMZ · PKI · pfSense</li>
+              <li>OSPF · BGP · MPLS · RIP · EIGRP · MP-BGP · VRF</li>
+              <li>DNS · DHCP · FTP · Samba · NFS</li>
+              <li>Architecture multi-sites, approche Zero Trust</li>
+            </ul>
+          </div>
+          <div class="comp-card">
+            <div class="comp-top"><span class="comp-n">3.5</span><h3 class="comp-cat">Systèmes</h3><span class="comp-verb">Administrer</span></div>
+            <ul class="comp-list">
+              <li>Windows Server · Active Directory · LDAP</li>
+              <li>Linux Debian · Kali</li>
+              <li>Serveurs virtualisés · NAS</li>
+              <li>MySQL · MariaDB · Apache · GLPI</li>
+            </ul>
+          </div>
+          <div class="comp-card">
+            <div class="comp-top"><span class="comp-n">3.6</span><h3 class="comp-cat">Scripting et développement</h3><span class="comp-verb">Développer</span></div>
+            <ul class="comp-list">
+              <li>Python · Flask · API REST · SQLite</li>
+              <li>Bash · PowerShell · cron · SSH · rsync</li>
+              <li>HTML · CSS · JavaScript · PHP</li>
+              <li>Arduino · Git · GitHub</li>
+            </ul>
+          </div>
+          <div class="comp-card">
+            <div class="comp-top"><span class="comp-n">3.7</span><h3 class="comp-cat">Télécommunications</h3><span class="comp-verb">Transmettre</span></div>
+            <ul class="comp-list">
+              <li>Couverture radio GSM (R404) avec Radio Mobile Online</li>
+              <li>Modulations ASK, BPSK, QAM-16 · OFDM</li>
+              <li>Mesures sur appareils Rohde &amp; Schwarz</li>
+              <li>Analyses MATLAB</li>
+            </ul>
+          </div>
+          <div class="comp-card">
+            <div class="comp-top"><span class="comp-n">3.8</span><h3 class="comp-cat">Gestion de projet</h3><span class="comp-verb">Piloter</span></div>
+            <ul class="comp-list">
+              <li>Chef d'une équipe de 5 (Tirelire connectée)</li>
+              <li>Méthode agile · Trello · GitHub</li>
+              <li>Revues de code</li>
+              <li>Documentation technique · rapports d'audit</li>
+            </ul>
+          </div>
+        </div>
+        <p class="soft-skills"><span>Savoir-être</span> rigueur · discrétion · autonomie · fiabilité · travail en équipe</p>
+        <figure class="fig2 reveal">
+          <div class="topo-wrap">
+            <svg id="topo-svg" viewBox="0 0 1100 470" preserveAspectRatio="xMidYMid meet" role="group"
+              aria-label="Carte des compétences"></svg>
+          </div>
+          <figcaption><b>Fig. 2</b><span>Carte des compétences. Cliquez sur un nœud (ou Tab puis Entrée) pour voir ses liens et les preuves.</span></figcaption>
+        </figure>
+        <div class="skill-detail" id="skill-detail" aria-live="polite">Sélectionnez un nœud dans la carte.</div>
+      </div>
+    </section>
+
     <!-- § 4 CHRONOLOGIE (PARCOURS) -->
-    <section id="parcours" class="sec" data-pg="6">
+    <section id="parcours" class="sec" data-pg="7">
       <div class="sec-side">
         <span class="sec-kind">Chapitre</span>
         <span class="sec-num">§ 4</span>
         <span class="sec-label">Parcours</span>
       </div>
       <div>
-        <h2 class="sec-h reveal">Chronologie <em>des événements</em></h2>
+        <h2 class="sec-h reveal">Chronologie</h2>
         <ol class="timeline">
           <li class="tl-item tl-item--next">
             <div class="tl-date">Février 2027 · puis septembre 2027</div>
@@ -492,7 +543,7 @@
     </section>
 
     <!-- FIN DU RAPPORT (CONTACT) -->
-    <section id="contact" class="end" data-pg="7">
+    <section id="contact" class="end" data-pg="8">
       <div class="end-head">
         <div>
           <span class="sec-kind">§ 5 — Contact</span>
@@ -557,7 +608,7 @@
   <footer class="colophon">
     <span>© 2026 Amine Chahid MOHAMED ELAMINE</span>
     <span>BUT R&amp;T · Cybersécurité · IUT de Villetaneuse</span>
-    <span>Fin du document · p. 7/7</span>
+    <span>Fin du document · p. 8/8</span>
   </footer>
 
   <script src="script.js" defer></script>

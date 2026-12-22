@@ -20,13 +20,14 @@
   --ink-15: rgba(6, 9, 15, .15);
   --acid: #c8ff00;
   --stamp: #d7263d;
-  --serif: 'IBM Plex Serif', Georgia, 'Times New Roman', serif;
+  --serif: 'IBM Plex Serif', Cambria, Georgia, 'Times New Roman', serif;
   --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
   --pad: clamp(20px, 4vw, 56px);
 }
 
 html {
+  overflow-x: clip;
   scroll-behavior: smooth;
   scroll-padding-top: 64px;
   background: var(--paper);
@@ -118,7 +119,7 @@ mark {
   padding: 0 var(--pad);
   height: 54px;
   border-bottom: 1px solid var(--ink);
-  background: rgba(240, 236, 227, .93);
+  background: rgba(240, 236, 227, .97);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   font: 500 11.5px/1 var(--mono);
@@ -206,6 +207,55 @@ mark {
 
 .motion-toggle[aria-pressed="false"] .mt-dot {
   background: transparent
+}
+
+.rh-nav a[aria-current] {
+  background: linear-gradient(var(--ink), var(--ink)) 10px 100% / calc(100% - 20px) 2px no-repeat
+}
+
+.toc {
+  display: none
+}
+
+.toc summary {
+  padding: 9px 11px;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  cursor: pointer;
+  list-style: none
+}
+
+.toc summary::-webkit-details-marker {
+  display: none
+}
+
+.toc nav {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 53px;
+  padding: 6px var(--pad) 20px;
+  border-bottom: 1px solid var(--ink);
+  background: var(--paper)
+}
+
+.runhead .toc nav a {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--ink-15);
+  font: 500 27px/1.1 var(--serif);
+  letter-spacing: -.01em;
+  text-transform: none;
+  text-decoration: none
+}
+
+.toc nav i {
+  width: 34px;
+  font: 500 13px/1 var(--mono);
+  color: var(--ink-55)
 }
 
 /* ── FEUILLE ── */
@@ -564,7 +614,6 @@ figcaption b {
   max-width: 24ch
 }
 
-.sec-h em,
 .end-big em {
   font-style: italic;
   font-weight: 400
@@ -712,9 +761,9 @@ figcaption b {
   font-size: 14.5px
 }
 
-/* § 2 Compétences */
+/* § 3 Compétences */
 .fig2 {
-  margin-bottom: 18px
+  margin: 56px 0 18px
 }
 
 .topo-wrap {
@@ -767,7 +816,6 @@ figcaption b {
 
 .skill-detail {
   min-height: 56px;
-  margin-bottom: 40px;
   padding: 12px 16px;
   border-left: 3px solid var(--ink-15);
   font-size: 15px;
@@ -784,64 +832,64 @@ figcaption b {
 }
 
 .comp-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  border-top: 1px solid var(--ink);
-  border-left: 1px solid var(--ink)
+  border-top: 1px solid var(--ink)
 }
 
 .comp-card {
-  padding: 18px 18px 22px;
-  border-right: 1px solid var(--ink);
-  border-bottom: 1px solid var(--ink)
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: 8px 40px;
+  align-items: start;
+  padding: 16px 0 18px;
+  border-bottom: 1px solid var(--ink-15)
 }
 
 .comp-top {
-  margin-bottom: 12px
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  align-items: baseline
 }
 
 .comp-n {
-  display: block;
-  font: 500 11px/1.4 var(--mono);
+  font: 500 12px/1 var(--mono);
   color: var(--ink-55)
 }
 
-.comp-cat {
-  font: 500 19px/1.2 var(--serif);
-  margin: 4px 0 6px
+.comp-verb {
+  grid-area: 1 / 2;
+  justify-self: start;
+  padding: 0 .1em;
+  font: 500 clamp(32px, 3.7vw, 50px)/1.08 var(--serif);
+  letter-spacing: -.02em;
+  background: linear-gradient(var(--acid), var(--acid)) 0 78% / 0 58% no-repeat;
+  transition: background-size .35s cubic-bezier(.6, 0, .2, 1)
 }
 
-.comp-verb {
-  display: inline-block;
-  padding: 2px 6px;
-  border: 1px solid var(--ink);
-  font: 600 10px/1.3 var(--mono);
-  letter-spacing: .1em;
-  text-transform: uppercase
+.comp-card:hover .comp-verb {
+  background-size: 100% 58%
 }
 
 .comp-verb--red {
-  border-color: var(--stamp);
   color: var(--stamp)
 }
 
+.comp-cat {
+  grid-area: 2 / 2;
+  margin-top: 6px;
+  padding-left: .35em;
+  font: 400 15px/1.4 var(--sans);
+  color: var(--ink-70)
+}
+
 .comp-list {
+  padding-top: 8px;
   list-style: none;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.5
 }
 
 .comp-list li {
-  position: relative;
-  padding: 5px 0 5px 14px;
-  border-top: 1px dotted var(--ink-15)
-}
-
-.comp-list li::before {
-  content: '—';
-  position: absolute;
-  left: 0;
-  color: var(--ink-55)
+  padding: 2px 0
 }
 
 .soft-skills {
@@ -856,7 +904,212 @@ figcaption b {
   text-transform: uppercase
 }
 
-/* § 3 Constats */
+/* ── LE FILM DU CONSTAT N° 01 ──
+   Sans animation (ou sans WebGL) : cinq étapes en liste, sur fond d'encre.
+   .film--live : scène fixe, le défilement déroule le temps. */
+.film {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  background: var(--ink);
+  color: var(--paper)
+}
+
+.film-stage {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 72px var(--pad)
+}
+
+.film-h {
+  font: 500 15px/1.4 var(--sans);
+  opacity: .8
+}
+
+.film-steps {
+  list-style: none
+}
+
+.fs {
+  padding: 30px 0;
+  border-bottom: 1px solid rgba(240, 236, 227, .22)
+}
+
+.fs h3 {
+  font: 500 clamp(38px, 5.2vw, 76px)/1.02 var(--serif);
+  letter-spacing: -.025em;
+  text-wrap: balance
+}
+
+.fs p {
+  max-width: 40ch;
+  margin-top: 14px;
+  font-size: 18px;
+  line-height: 1.5
+}
+
+.fs-num {
+  font-variant-numeric: lining-nums tabular-nums
+}
+
+.fs .btn {
+  margin-top: 20px;
+  background: var(--acid);
+  border-color: var(--acid);
+  color: var(--ink)
+}
+
+#film-canvas,
+.film-bar,
+.film:not(.film--live) .film-only {
+  display: none
+}
+
+.film--live {
+  height: 620vh
+}
+
+.film--live .film-stage {
+  position: sticky;
+  top: 54px;
+  height: calc(100vh - 54px);
+  height: calc(100svh - 54px);
+  max-width: none;
+  padding: 0;
+  overflow: hidden
+}
+
+.film--live #film-canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%
+}
+
+.film--live .film-h,
+.film--live .film-bar {
+  position: absolute;
+  left: max(var(--pad), calc(50vw - 640px + var(--pad)));
+  right: max(var(--pad), calc(50vw - 640px + var(--pad)));
+  z-index: 2
+}
+
+.film--live .film-h {
+  top: 24px
+}
+
+.film--live .fs {
+  position: absolute;
+  z-index: 1;
+  left: max(var(--pad), calc(50vw - 640px + var(--pad)));
+  bottom: 104px;
+  width: min(500px, 42vw);
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  visibility: hidden
+}
+
+.film--live .fs-num {
+  display: block;
+  font-size: 2.7em;
+  line-height: .86;
+  letter-spacing: -.05em
+}
+
+.film--live .fs--full {
+  inset: 0;
+  width: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  color: var(--ink)
+}
+
+.film--live .fs--full h3 {
+  font: 600 clamp(70px, 23vw, 400px)/.8 var(--serif);
+  letter-spacing: -.055em
+}
+
+.film--live .fs--full h3 span {
+  display: block
+}
+
+.film--live .fs--full p {
+  max-width: none;
+  margin-top: 5vh;
+  font: 500 clamp(19px, 2vw, 28px)/1.3 var(--serif)
+}
+
+.film--live[data-scene="5"] {
+  color: var(--ink)
+}
+
+.film--live[data-scene="4"] .film-h,
+.film--live[data-scene="4"] .film-bar {
+  color: var(--ink);
+  opacity: 1
+}
+
+.film--live .film-bar {
+  bottom: 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  font-size: 14px
+}
+
+.film-bar a {
+  padding: 10px 0;
+  white-space: nowrap;
+  text-underline-offset: 4px
+}
+
+.film-chap {
+  display: flex;
+  flex: 1;
+  max-width: 760px;
+  gap: 8px
+}
+
+.film-chap button {
+  position: relative;
+  flex: 1;
+  padding: 12px 0 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 500 14px/1 var(--sans);
+  text-align: left;
+  cursor: pointer
+}
+
+.film-chap button::before,
+.film-chap button::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: currentColor;
+  opacity: .28
+}
+
+.film-chap button::after {
+  opacity: 1;
+  transform: scaleX(var(--p, 0));
+  transform-origin: left
+}
+
+.film :focus-visible {
+  outline-color: currentColor
+}
+
+/* § 2 Constats */
 .finding {
   border: 1px solid var(--ink);
   background: rgba(255, 255, 255, .34);
@@ -980,33 +1233,56 @@ figcaption b {
   background-size: 100% 40%
 }
 
+/* Constats 02 à 06 : un registre, une ligne par projet */
 .finding-grid {
+  border-top: 1px solid var(--ink)
+}
+
+.finding-grid .finding {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 22px
+  grid-template-columns: 150px minmax(0, 1fr) 190px;
+  gap: 8px 28px;
+  padding: 24px 0;
+  border: 0;
+  border-bottom: 1px solid var(--ink-15);
+  background: none
 }
 
-/* Caviardage : barre d'encre qui se lève à la lecture (uniquement avec les animations) */
-.redact {
-  position: relative;
-  white-space: nowrap
+.finding-grid .f-head {
+  display: block;
+  border: 0
 }
 
-.js:not(.reduce-motion) .redact::after {
-  content: '';
-  position: absolute;
-  left: -2px;
-  right: -2px;
-  top: .1em;
-  bottom: 0;
-  background: var(--ink);
-  transform-origin: right;
-  transition: transform .9s cubic-bezier(.7, 0, .2, 1) .45s
+.finding-grid .f-head > span {
+  display: block;
+  padding: 0;
+  border: 0;
+  line-height: 1.55
 }
 
-.js:not(.reduce-motion) .on .redact::after,
-.js:not(.reduce-motion) .redact.on::after {
-  transform: scaleX(0)
+.finding-grid .f-head > span:first-child {
+  margin: 7px 0 6px;
+  font-weight: 600
+}
+
+.finding-grid .f-body {
+  padding: 0
+}
+
+.finding-grid .f-title {
+  font-size: 27px
+}
+
+.finding-grid .f-desc {
+  max-width: 58ch
+}
+
+.finding-grid .f-foot {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 6px 0 0;
+  border: 0
 }
 
 /* § 4 Chronologie */
@@ -1398,10 +1674,6 @@ ul.tl-body li::before {
   .rh-nav i {
     display: none
   }
-
-  .comp-grid {
-    grid-template-columns: repeat(2, 1fr)
-  }
 }
 
 @media (max-width: 960px) {
@@ -1409,8 +1681,12 @@ ul.tl-body li::before {
     grid-template-columns: 1fr auto
   }
 
-  .runhead nav {
+  .runhead > nav {
     display: none
+  }
+
+  .toc {
+    display: block
   }
 
   .cover {
@@ -1455,8 +1731,41 @@ ul.tl-body li::before {
     gap: 32px
   }
 
-  .finding-grid {
-    grid-template-columns: 1fr
+  .finding-grid .finding {
+    grid-template-columns: 1fr;
+    gap: 10px
+  }
+
+  .finding-grid .f-head > span:first-child {
+    margin: 0
+  }
+
+  .finding-grid .f-foot {
+    flex-direction: row;
+    align-items: center
+  }
+}
+
+/* Écran étroit ou en hauteur : le texte du film passe sous l'image */
+@media (max-width: 960px), (max-aspect-ratio: 105/100) {
+  .film--live .fs {
+    right: var(--pad);
+    bottom: 84px;
+    width: auto
+  }
+
+  .film--live .fs--full {
+    right: 0;
+    bottom: 0
+  }
+
+  .film--live .fs p {
+    font-size: 16.5px;
+    margin-top: 10px
+  }
+
+  .film--live .fs-num {
+    font-size: 2.2em
   }
 }
 
@@ -1513,8 +1822,39 @@ ul.tl-body li::before {
     bottom: 54px
   }
 
-  .comp-grid {
+  .comp-card {
     grid-template-columns: 1fr
+  }
+
+  .comp-list {
+    padding-left: 48px
+  }
+
+  .film--live {
+    height: 520vh
+  }
+
+  .film--live .fs--full h3 {
+    font-size: 25vw
+  }
+
+  .film--live .fs--full p {
+    max-width: 22ch;
+    font-size: 21px
+  }
+
+  .film-chap button {
+    font-size: 0;
+    padding: 20px 0
+  }
+
+  .film-chap button::before,
+  .film-chap button::after {
+    top: 19px
+  }
+
+  .motion-toggle {
+    font-size: 10.5px
   }
 
   .finding--main .f-head,
@@ -1560,6 +1900,32 @@ ul.tl-body li::before {
   }
 }
 
+/* Petits téléphones : en-tête resserré */
+@media (max-width: 400px) {
+  .runhead {
+    gap: 10px;
+    padding: 0 16px;
+    font-size: 10.5px;
+    letter-spacing: .03em
+  }
+
+  .rh-r {
+    gap: 8px
+  }
+
+  .motion-toggle,
+  .toc summary {
+    padding: 9px
+  }
+}
+
+@media (max-width: 345px) {
+  .motion-toggle {
+    gap: 0;
+    font-size: 0
+  }
+}
+
 @media (hover: none) {
   .lock-tag {
     display: none
@@ -1568,6 +1934,29 @@ ul.tl-body li::before {
 
 /* ── IMPRESSION : le rapport s'imprime proprement ── */
 @media print {
+  .film--live {
+    height: auto
+  }
+
+  .film--live .film-stage,
+  .film--live .fs {
+    position: static;
+    height: auto;
+    opacity: 1 !important;
+    visibility: visible !important
+  }
+
+  .film,
+  .film--live[data-scene] {
+    background: #fff;
+    color: var(--ink)
+  }
+
+  #film-canvas,
+  .film .film-bar {
+    display: none !important
+  }
+
   .runhead,
   .skip-link,
   .mail-form,

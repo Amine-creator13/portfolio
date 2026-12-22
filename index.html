@@ -8,7 +8,7 @@
   <meta name="description"
     content="Étudiant en BUT 3 Réseaux & Télécommunications, parcours Cybersécurité (IUT de Villetaneuse). Recherche un stage de 14 à 16 semaines à partir de février 2027, puis une alternance en cybersécurité à partir de septembre 2027." />
   <meta name="author" content="Amine Chahid MOHAMED ELAMINE" />
-  <meta name="theme-color" content="#06090f" />
+  <meta name="theme-color" content="#f0ece3" />
   <link rel="canonical" href="https://amine-creator13.github.io/portfolio/" />
   <meta property="og:type" content="profile" />
   <meta property="og:locale" content="fr_FR" />
@@ -28,11 +28,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=IBM+Plex+Mono:wght@300;400;500&family=Syne+Mono&display=swap"
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@0,400;0,500;1,400&display=swap"
     rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
   <link rel="icon"
-    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%2306090f'/><circle cx='50' cy='50' r='30' fill='none' stroke='%23c8ff00' stroke-width='6'/><circle cx='50' cy='50' r='8' fill='%23c8ff00'/></svg>">
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='14' fill='%23f0ece3'/><circle cx='50' cy='50' r='36' fill='none' stroke='%23d7263d' stroke-width='7'/><text x='50' y='64' text-anchor='middle' font-family='Georgia,serif' font-size='40' fill='%2306090f'>§</text></svg>">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -55,251 +55,227 @@
 </head>
 
 <body>
-
-  <canvas id="bg-canvas" aria-hidden="true"></canvas>
-  <div id="cursor" aria-hidden="true"></div>
-  <div id="cursor-ring" aria-hidden="true"></div>
+  <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <!-- Grain d'encre du tampon -->
+    <filter id="ink-rough">
+      <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="7" result="n" />
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" result="d" />
+      <feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="1" seed="3" result="m" />
+      <feColorMatrix in="m" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.75" result="holes" />
+      <feComposite in="d" in2="holes" operator="in" />
+    </filter>
+  </svg>
 
   <a class="skip-link" href="#about">Aller au contenu</a>
 
-  <!-- NAV -->
-  <nav aria-label="Navigation principale">
-    <a class="nav-id" href="#hero">AC_</a>
-    <ul class="nav-links">
-      <li><a href="#about">À propos</a></li>
-      <li><a href="#skills">Compétences</a></li>
-      <li><a href="#projects">Projets</a></li>
-      <li><a href="#parcours">Parcours</a></li>
-      <li><a href="#contact">Contact</a></li>
-    </ul>
-    <button type="button" class="motion-toggle" aria-pressed="true"><span class="mt-dot" aria-hidden="true"></span>Animations</button>
-  </nav>
+  <!-- EN-TÊTE COURANT DU RAPPORT -->
+  <header class="runhead">
+    <a class="rh-id" href="#hero"><b>Rapport d'audit</b><span> · n° AC-2027</span></a>
+    <nav aria-label="Navigation principale">
+      <ul class="rh-nav">
+        <li><a href="#about"><i>§1</i> À propos</a></li>
+        <li><a href="#skills"><i>§2</i> Compétences</a></li>
+        <li><a href="#projects"><i>§3</i> Projets</a></li>
+        <li><a href="#parcours"><i>§4</i> Parcours</a></li>
+        <li><a href="#contact"><i>§5</i> Contact</a></li>
+      </ul>
+    </nav>
+    <div class="rh-r">
+      <span class="rh-pg" aria-hidden="true">p. <b id="pg-now">1</b>/7</span>
+      <button type="button" class="motion-toggle" aria-pressed="true"><span class="mt-dot" aria-hidden="true"></span>Animations</button>
+    </div>
+  </header>
 
-  <main>
-    <!-- HERO -->
-    <section id="hero">
-      <div class="hero-l">
-        <p class="hero-eyebrow">BUT 3 R&amp;T · Parcours Cybersécurité · IUT de Villetaneuse</p>
-        <h1 class="hero-name">
-          <span class="invert">Amine</span>
-          <span class="outline">Chahid</span>
-          <span class="surname">Mohamed Elamine</span>
-        </h1>
-        <p class="hero-sub">Étudiant en cybersécurité&nbsp;: SOC, test d'intrusion, audit de sécurité.</p>
+  <main class="sheet">
 
-        <ul class="hero-avail" aria-label="Disponibilités">
-          <li><span class="k">Stage</span><span class="v">14 à 16 semaines, à partir de février 2027</span></li>
-          <li><span class="k">Alternance</span><span class="v">cycle ingénieur ou master cyber, à partir de septembre 2027</span></li>
-          <li><span class="k">Zones</span><span class="v">Paris et Île-de-France · Bouches-du-Rhône (13)</span></li>
+    <!-- PAGE DE GARDE -->
+    <section id="hero" class="cover" data-pg="1">
+      <div class="cover-l">
+        <p class="cover-meta"><span>Classification : diffusion libre</span><span>Édité le <time id="today">22/12/2026</time></span></p>
+        <p class="obj"><span>Objet</span><span>Candidature — stage (février 2027) · alternance (septembre 2027)</span></p>
+        <h1 class="cover-name">Amine Chahid <em>Mohamed Elamine</em></h1>
+        <p class="lede">Étudiant en cybersécurité&nbsp;: SOC, <mark>test d'intrusion</mark>, audit de sécurité.</p>
+
+        <dl class="fields">
+          <div><dt>Formation</dt><dd>BUT 3 R&amp;T, parcours Cybersécurité — IUT de Villetaneuse (Université Sorbonne Paris Nord)</dd></div>
+          <div><dt>Stage</dt><dd>14 à 16 semaines, à partir de février 2027</dd></div>
+          <div><dt>Alternance</dt><dd>Cycle ingénieur ou master cyber, à partir de septembre 2027</dd></div>
+          <div><dt>Zones</dt><dd>Paris et Île-de-France · Bouches-du-Rhône (13)</dd></div>
+        </dl>
+
+        <ul class="kpis" aria-label="Indicateurs clés">
+          <li><b>3<sup>e</sup>/52</b><span>Rang de promo</span></li>
+          <li><b>15</b><span>Vulnérabilités critiques identifiées en audit</span></li>
+          <li><b>3</b><span>Certifications obtenues</span></li>
         </ul>
 
-        <div class="hero-stat-row">
-          <div class="hstat">
-            <div class="n">3<sup>e</sup>/52</div>
-            <div class="l">Rang de promo</div>
-          </div>
-          <div class="hstat">
-            <div class="n">15</div>
-            <div class="l">Vulnérabilités critiques identifiées en audit</div>
-          </div>
-          <div class="hstat">
-            <div class="n">3</div>
-            <div class="l">Certifications obtenues</div>
-          </div>
-        </div>
-        <div class="hero-cta">
-          <a href="#projects" class="btn-acid">Voir mes projets →</a>
-          <a href="cv/CV_Stage_Cybersecurite_Amine_MOHAMED_ELAMINE.pdf" class="btn-ghost" target="_blank"
-            rel="noopener">CV stage (PDF)</a>
+        <div class="actions">
+          <a href="#recon" class="btn">Lire le rapport ↓</a>
+          <a href="cv/CV_Stage_Cybersecurite_Amine_MOHAMED_ELAMINE.pdf" class="btn btn--ghost" target="_blank" rel="noopener">CV stage (PDF)</a>
+          <a href="cv/CV_Alternance_Cybersecurite_Amine_MOHAMED_ELAMINE.pdf" class="btn btn--ghost" target="_blank" rel="noopener">CV alternance (PDF)</a>
         </div>
       </div>
-      <div class="hero-r" id="hero-visual" aria-hidden="true">
-        <!-- Repli statique : affiché sans WebGL, sans JavaScript ou avec « réduire les animations » le temps du chargement -->
-        <svg class="globe-fallback" viewBox="0 0 400 400" focusable="false">
-          <defs>
-            <radialGradient id="gf-glow" cx="50%" cy="50%" r="50%">
-              <stop offset="70%" stop-color="#c8ff00" stop-opacity="0" />
-              <stop offset="92%" stop-color="#c8ff00" stop-opacity=".10" />
-              <stop offset="100%" stop-color="#c8ff00" stop-opacity="0" />
-            </radialGradient>
-          </defs>
-          <circle cx="200" cy="200" r="168" fill="url(#gf-glow)" />
-          <g fill="none" stroke="#c8ff00" stroke-opacity=".22" stroke-width="1">
-            <circle cx="200" cy="200" r="150" stroke-opacity=".35" />
-            <ellipse cx="200" cy="200" rx="105" ry="150" />
-            <ellipse cx="200" cy="200" rx="50" ry="150" />
-            <line x1="200" y1="50" x2="200" y2="350" />
-            <ellipse cx="200" cy="200" rx="150" ry="42" />
-            <ellipse cx="200" cy="125" rx="130" ry="30" stroke-opacity=".14" />
-            <ellipse cx="200" cy="275" rx="130" ry="30" stroke-opacity=".14" />
-            <ellipse cx="200" cy="200" rx="192" ry="58" stroke-dasharray="2 6" stroke-opacity=".3"
-              transform="rotate(-18 200 200)" />
-          </g>
-          <g fill="none" stroke="#c8ff00" stroke-opacity=".55" stroke-width="1.2">
-            <path d="M120 150 Q170 80 245 120" />
-            <path d="M245 120 Q320 160 290 245" />
-            <path d="M150 260 Q210 300 290 245" stroke="#0a84ff" stroke-opacity=".6" />
-            <path d="M120 150 Q100 210 150 260" />
-          </g>
-          <g fill="#c8ff00">
-            <circle cx="120" cy="150" r="3.5" />
-            <circle cx="245" cy="120" r="3.5" />
-            <circle cx="290" cy="245" r="3.5" />
-            <circle cx="150" cy="260" r="3.5" />
-            <circle cx="205" cy="190" r="2.5" fill-opacity=".7" />
-            <circle cx="170" cy="105" r="2" fill-opacity=".6" />
-            <circle cx="268" cy="300" r="2" fill-opacity=".6" />
-          </g>
-        </svg>
-        <canvas id="globe-canvas"></canvas>
-        <!-- Habillage du globe (affiché seulement quand la scène 3D tourne) -->
-        <div class="hud">
-          <div class="hud-top">
-            <span>UTC <b data-hud="clock">--:--:--</b></span>
-            <span>SCAN <b data-hud="scan">---</b></span>
-          </div>
-          <div class="hud-label hud-label--paris" data-hud="paris"><i></i><span>Paris · 48.86°N 2.35°E</span></div>
-          <div class="hud-label hud-label--marseille" data-hud="marseille"><i></i><span>Marseille · 43.30°N 5.37°E</span></div>
-          <div class="hud-hint">↔ glisser pour faire pivoter</div>
+
+      <figure class="fig1" aria-label="Figure 1 : carte des zones de recherche, Paris et Bouches-du-Rhône">
+        <div class="fig-frame" id="hero-visual">
+          <!-- Repli sans WebGL : globe dessiné en SVG -->
+          <svg class="globe-fallback" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
+            <g fill="none" stroke="#06090f">
+              <circle cx="200" cy="200" r="150" stroke-width="1.4" />
+              <g stroke-opacity=".18">
+                <ellipse cx="200" cy="200" rx="105" ry="150" />
+                <ellipse cx="200" cy="200" rx="50" ry="150" />
+                <line x1="200" y1="50" x2="200" y2="350" />
+                <ellipse cx="200" cy="200" rx="150" ry="40" />
+                <ellipse cx="200" cy="130" rx="128" ry="26" />
+                <ellipse cx="200" cy="270" rx="128" ry="26" />
+              </g>
+            </g>
+            <g fill="none" stroke="#d7263d" stroke-width="1.6">
+              <circle cx="196" cy="138" r="8" />
+              <circle cx="204" cy="162" r="8" />
+              <path d="M196 138 Q214 148 204 162" stroke-dasharray="3 3" />
+            </g>
+            <g fill="#d7263d"><circle cx="196" cy="138" r="2.5" /><circle cx="204" cy="162" r="2.5" /></g>
+          </svg>
+          <canvas id="globe-canvas"></canvas>
+          <span class="fig-tl" aria-hidden="true">Projection orthographique</span>
+          <span class="fig-bl" aria-hidden="true">Natural Earth 1:110m · domaine public</span>
+          <span class="fig-hint" aria-hidden="true">↔ glisser pour pivoter</span>
+          <span class="pin" data-pin="paris" aria-hidden="true">Paris<i> · 48.86°N 2.35°E</i></span>
+          <span class="pin" data-pin="marseille" aria-hidden="true">Marseille<i> · 43.30°N 5.37°E</i></span>
         </div>
-        <svg class="hero-badge" viewBox="0 0 120 120" focusable="false">
+        <figcaption><b>Fig. 1</b><span>Périmètre de recherche&nbsp;: Paris / Île-de-France et Bouches-du-Rhône (13).</span></figcaption>
+        <svg class="stamp" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
           <defs>
-            <path id="badge-path" d="M60,60 m-47,0 a47,47 0 1,1 94,0 a47,47 0 1,1 -94,0" />
+            <path id="stamp-circ" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0" />
           </defs>
-          <g class="badge-rot">
-            <text>
-              <textPath href="#badge-path" textLength="294" lengthAdjust="spacing">DISPONIBLE · STAGE FÉVRIER 2027 · ALTERNANCE SEPTEMBRE 2027 ·</textPath>
-            </text>
-          </g>
-          <circle class="badge-core" cx="60" cy="60" r="31" />
-          <g class="badge-lock">
-            <path d="M53 57v-5a7 7 0 0 1 14 0v5" />
-            <rect x="49" y="57" width="22" height="17" rx="2" />
-            <circle cx="60" cy="64" r="2.4" />
-            <rect x="59" y="64" width="2" height="5" />
+          <g filter="url(#ink-rough)">
+            <circle cx="100" cy="100" r="95" fill="none" stroke="currentColor" stroke-width="3" />
+            <circle cx="100" cy="100" r="66" fill="none" stroke="currentColor" stroke-width="1.6" />
+            <text class="stamp-ring"><textPath href="#stamp-circ" textLength="496">DISPONIBLE · STAGE FÉVRIER 2027 · ALTERNANCE SEPTEMBRE 2027 ·</textPath></text>
+            <text class="stamp-big" x="100" y="96" text-anchor="middle">2027</text>
+            <text class="stamp-sm" x="100" y="122" text-anchor="middle">PARIS · 13</text>
           </g>
         </svg>
-        <div class="hero-r-tag">// zones de recherche : Paris · Bouches-du-Rhône (13)</div>
+      </figure>
+    </section>
+
+    <!-- § 0 RECONNAISSANCE -->
+    <section id="recon" class="sec" data-pg="2">
+      <div class="sec-side">
+        <span class="sec-kind">Phase</span>
+        <span class="sec-num">§ 0</span>
+        <span class="sec-label">Reconnaissance</span>
+      </div>
+      <div class="recon">
+        <div>
+          <h2 class="sec-h reveal">Avant même de lire, <em>votre navigateur</em> m'a renseigné.</h2>
+          <p class="sec-intro reveal">C'est la première phase d'un test d'intrusion&nbsp;: la reconnaissance. Voici ce que cette page lit sur votre poste, en direct.</p>
+          <p class="note reveal">Rien n'est envoyé ni enregistré&nbsp;: tout est lu et affiché dans votre navigateur, puis oublié quand vous fermez la page.</p>
+        </div>
+        <div class="printout" id="printout">
+          <noscript><p class="printout-off">JavaScript est désactivé&nbsp;: votre navigateur en dit déjà moins. Bonne pratique.</p></noscript>
+        </div>
       </div>
     </section>
 
-    <!-- ABOUT -->
-    <section id="about" class="sec">
-      <div class="sec-inner">
-        <span class="sec-tag reveal">01 — whoami</span>
-        <h2 class="sec-h reveal">À <em>propos</em></h2>
-        <div class="about-grid reveal">
-          <div class="about-body">
+    <!-- § 1 SYNTHÈSE (À PROPOS) -->
+    <section id="about" class="sec" data-pg="3">
+      <div class="sec-side">
+        <span class="sec-kind">Chapitre</span>
+        <span class="sec-num">§ 1</span>
+        <span class="sec-label">À propos</span>
+      </div>
+      <div>
+        <h2 class="sec-h reveal">Synthèse <em>de l'auditeur</em></h2>
+        <div class="about-grid">
+          <div class="about-body reveal">
             <p>Je suis <strong>Amine Chahid MOHAMED ELAMINE</strong>, étudiant en 3<sup>e</sup> année de BUT Réseaux &amp;
               Télécommunications, parcours Cybersécurité, à l'IUT de Villetaneuse (Université Sorbonne Paris Nord),
-              classé <strong>3<sup>e</sup> sur 52</strong>.</p>
+              classé <mark>3<sup>e</sup> sur 52</mark>.</p>
             <p>D'avril à juin 2026, j'ai fait un <strong>stage SSI à la Mairie de Noisy-le-Grand</strong>, sous la
               supervision du RSSI&nbsp;: déploiement d'un réseau honeypot, remise en service de la sonde de détection
               d'intrusion, audits de vulnérabilités avec Nmap et Nessus.</p>
             <p>En projet, j'ai mené en binôme un <strong>audit grey-box</strong>&nbsp;: 15 vulnérabilités critiques
-              (CVSS 10.0) identifiées, puis exploitation d'EternalBlue et de MS08-067 jusqu'à la compromission totale du lab. Rapport de 33 pages. Je pratique
-              aussi les CTF sur TryHackMe et Root-Me et l'OSINT, et je suis la veille du CERT-FR et de l'ANSSI.</p>
+              (CVSS 10.0) identifiées, puis exploitation d'EternalBlue et de MS08-067 jusqu'à la compromission totale du
+              lab. Rapport de 33 pages. Je pratique aussi les CTF sur TryHackMe et Root-Me et l'OSINT, et je suis la
+              veille du CERT-FR et de l'ANSSI.</p>
             <p>Je cherche un <strong>stage de 14 à 16 semaines à partir de février 2027</strong> (SOC, test
               d'intrusion ou audit de sécurité), puis une <strong>alternance à partir de septembre 2027</strong>, en
               cycle ingénieur ou en master cybersécurité, pour 2 à 3 ans.</p>
-            <div class="about-extra">
-              <div>
-                <h3 class="mini-h">Langues</h3>
-                <p>Français&nbsp;: langue maternelle · Anglais&nbsp;: B1, lecture de documentation technique</p>
-              </div>
-              <div>
-                <h3 class="mini-h">Centres d'intérêt</h3>
-                <p>Veille cyber (CERT-FR, ANSSI) · Tutorat en mathématiques au collège · Football, randonnée · Jeux de
-                  stratégie</p>
-              </div>
-            </div>
           </div>
-          <div>
-            <h3 class="mini-h">Certifications obtenues</h3>
-            <ul class="cert-list">
-              <li class="cert-item"><span class="dot"></span>Fortinet Certified Fundamentals in Cybersecurity</li>
-              <li class="cert-item"><span class="dot"></span>Cisco Introduction to Cybersecurity</li>
-              <li class="cert-item"><span class="dot"></span>IBM Cybersecurity Fundamentals</li>
-            </ul>
-            <h3 class="mini-h mini-h--gap">En cours de préparation</h3>
-            <ul class="cert-list">
-              <li class="cert-item cert-item--wip"><span class="dot"></span>ISC2 Certified in Cybersecurity (CC) <span
-                  class="badge">en cours</span></li>
-              <li class="cert-item cert-item--wip"><span class="dot"></span>Google Cybersecurity Certificate <span
-                  class="badge">en cours</span></li>
-            </ul>
-          </div>
+          <aside class="about-side reveal">
+            <table class="cert-table">
+              <caption>Tableau 1 — Certifications</caption>
+              <thead>
+                <tr><th scope="col">Certification</th><th scope="col">Statut</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Fortinet Certified Fundamentals in Cybersecurity</td><td><span class="st st--ok">Obtenue</span></td></tr>
+                <tr><td>Cisco Introduction to Cybersecurity</td><td><span class="st st--ok">Obtenue</span></td></tr>
+                <tr><td>IBM Cybersecurity Fundamentals</td><td><span class="st st--ok">Obtenue</span></td></tr>
+                <tr><td>ISC2 Certified in Cybersecurity (CC)</td><td><span class="st">En cours</span></td></tr>
+                <tr><td>Google Cybersecurity Certificate</td><td><span class="st">En cours</span></td></tr>
+              </tbody>
+            </table>
+            <dl class="about-extra">
+              <div><dt>Langues</dt><dd>Français&nbsp;: langue maternelle · Anglais&nbsp;: B1, lecture de documentation technique</dd></div>
+              <div><dt>Centres d'intérêt</dt><dd>Veille cyber (CERT-FR, ANSSI) · Tutorat en mathématiques au collège · Football, randonnée · Jeux de stratégie</dd></div>
+            </dl>
+          </aside>
         </div>
       </div>
     </section>
 
-    <!-- SKILLS -->
-    <section id="skills" class="sec">
-      <div class="sec-inner">
-        <span class="sec-tag reveal">02 — compétences</span>
-        <h2 class="sec-h reveal">Ce que je <br><em>sais faire</em></h2>
-
-        <p class="topo-hint reveal">↗ Cliquez sur un nœud (ou utilisez Tab puis Entrée) pour voir les liens</p>
-        <div class="topo-wrap reveal">
-          <svg id="topo-svg" viewBox="0 0 1100 480" preserveAspectRatio="xMidYMid meet" role="group"
-            aria-label="Carte des compétences"></svg>
-        </div>
+    <!-- § 2 PÉRIMÈTRE (COMPÉTENCES) -->
+    <section id="skills" class="sec" data-pg="4">
+      <div class="sec-side">
+        <span class="sec-kind">Chapitre</span>
+        <span class="sec-num">§ 2</span>
+        <span class="sec-label">Compétences</span>
+      </div>
+      <div>
+        <h2 class="sec-h reveal">Périmètre <em>de compétences</em></h2>
+        <figure class="fig2 reveal">
+          <div class="topo-wrap">
+            <svg id="topo-svg" viewBox="0 0 1100 470" preserveAspectRatio="xMidYMid meet" role="group"
+              aria-label="Carte des compétences"></svg>
+          </div>
+          <figcaption><b>Fig. 2</b><span>Carte des compétences. Cliquez sur un nœud (ou Tab puis Entrée) pour voir ses liens et les preuves.</span></figcaption>
+        </figure>
         <div class="skill-detail" id="skill-detail" aria-live="polite">Sélectionnez un nœud dans la carte.</div>
 
         <div class="comp-grid">
-
           <div class="comp-card">
-            <div class="comp-top" style="--c:#ff2d55">
-              <h3 class="comp-cat">Sécurité offensive</h3>
-              <div class="comp-title">Attaquer</div>
-            </div>
+            <div class="comp-top"><span class="comp-n">2.1</span><h3 class="comp-cat">Sécurité offensive</h3><span class="comp-verb comp-verb--red">Attaquer</span></div>
             <ul class="comp-list">
               <li>Test d'intrusion boîte grise et boîte noire (PTES, OWASP Top 10)</li>
               <li>Nmap · Nessus · OpenVAS · Metasploit · Burp Suite</li>
               <li>Hydra · SQLmap · John the Ripper</li>
               <li>OSINT · Kali Linux · CTF (TryHackMe, Root-Me)</li>
             </ul>
-            <div class="comp-logos"><span class="clogo">Nmap</span><span class="clogo">Nessus</span><span
-                class="clogo">Metasploit</span><span class="clogo">Burp Suite</span><span
-                class="clogo">SQLmap</span><span class="clogo">Kali</span></div>
           </div>
-
           <div class="comp-card">
-            <div class="comp-top" style="--c:#0a84ff">
-              <h3 class="comp-cat">Défense et SOC</h3>
-              <div class="comp-title">Défendre</div>
-            </div>
+            <div class="comp-top"><span class="comp-n">2.2</span><h3 class="comp-cat">Défense et SOC</h3><span class="comp-verb">Défendre</span></div>
             <ul class="comp-list">
               <li>IDS/IPS Suricata (règles Emerging Threats) · Snort</li>
               <li>SIEM · EDR · Threat Hunting · honeypot</li>
               <li>Réponse à incident (DFIR) · forensics</li>
               <li>Wireshark · TCPdump · analyse PCAP, de journaux et d'alertes</li>
             </ul>
-            <div class="comp-logos"><span class="clogo">Suricata</span><span class="clogo">Snort</span><span
-                class="clogo">SIEM</span><span class="clogo">EDR</span><span class="clogo">Wireshark</span><span
-                class="clogo">Honeypot</span></div>
           </div>
-
           <div class="comp-card">
-            <div class="comp-top" style="--c:#c8ff00">
-              <h3 class="comp-cat">Gouvernance et conformité</h3>
-              <div class="comp-title">Gouverner</div>
-            </div>
+            <div class="comp-top"><span class="comp-n">2.3</span><h3 class="comp-cat">Gouvernance et conformité</h3><span class="comp-verb">Gouverner</span></div>
             <ul class="comp-list">
               <li>Analyse de risques EBIOS RM</li>
               <li>ISO 27001 · ISO 27005 · PSSI</li>
               <li>RGPD · NIS2 · DORA</li>
               <li>Rapport d'audit et plan de remédiation priorisé</li>
             </ul>
-            <div class="comp-logos"><span class="clogo">EBIOS RM</span><span class="clogo">ISO 27001</span><span
-                class="clogo">PSSI</span><span class="clogo">RGPD</span><span class="clogo">NIS2</span></div>
           </div>
-
           <div class="comp-card">
-            <div class="comp-top" style="--c:#bf5fff">
-              <h3 class="comp-cat">Réseaux</h3>
-              <div class="comp-title">Connecter</div>
-            </div>
+            <div class="comp-top"><span class="comp-n">2.4</span><h3 class="comp-cat">Réseaux</h3><span class="comp-verb">Connecter</span></div>
             <ul class="comp-list">
               <li>VLAN · routage inter-VLAN · STP redondant</li>
               <li>VPN · DMZ · PKI · pfSense</li>
@@ -307,220 +283,223 @@
               <li>DNS · DHCP · FTP · Samba · NFS</li>
               <li>Architecture multi-sites, approche Zero Trust</li>
             </ul>
-            <div class="comp-logos"><span class="clogo">pfSense</span><span class="clogo">VLAN</span><span
-                class="clogo">OSPF/BGP</span><span class="clogo">MPLS</span><span class="clogo">DNS/DHCP</span></div>
           </div>
-
           <div class="comp-card">
-            <div class="comp-top" style="--c:#f0ece3">
-              <h3 class="comp-cat">Systèmes</h3>
-              <div class="comp-title">Administrer</div>
-            </div>
+            <div class="comp-top"><span class="comp-n">2.5</span><h3 class="comp-cat">Systèmes</h3><span class="comp-verb">Administrer</span></div>
             <ul class="comp-list">
               <li>Windows Server · Active Directory · LDAP</li>
               <li>Linux Debian · Kali</li>
               <li>Serveurs virtualisés · NAS</li>
               <li>MySQL · MariaDB · Apache · GLPI</li>
             </ul>
-            <div class="comp-logos"><span class="clogo">Windows Server</span><span class="clogo">AD</span><span
-                class="clogo">Debian</span><span class="clogo">MySQL</span><span class="clogo">GLPI</span></div>
           </div>
-
           <div class="comp-card">
-            <div class="comp-top" style="--c:#c8ff00">
-              <h3 class="comp-cat">Scripting et développement</h3>
-              <div class="comp-title">Développer</div>
-            </div>
+            <div class="comp-top"><span class="comp-n">2.6</span><h3 class="comp-cat">Scripting et développement</h3><span class="comp-verb">Développer</span></div>
             <ul class="comp-list">
               <li>Python · Flask · API REST · SQLite</li>
               <li>Bash · PowerShell · cron · SSH · rsync</li>
               <li>HTML · CSS · JavaScript · PHP</li>
               <li>Arduino · Git · GitHub</li>
             </ul>
-            <div class="comp-logos"><span class="clogo">Python</span><span class="clogo">Bash</span><span
-                class="clogo">PowerShell</span><span class="clogo">PHP</span><span class="clogo">Git</span></div>
           </div>
-
           <div class="comp-card">
-            <div class="comp-top" style="--c:#0a84ff">
-              <h3 class="comp-cat">Télécommunications</h3>
-              <div class="comp-title">Transmettre</div>
-            </div>
+            <div class="comp-top"><span class="comp-n">2.7</span><h3 class="comp-cat">Télécommunications</h3><span class="comp-verb">Transmettre</span></div>
             <ul class="comp-list">
               <li>Couverture radio GSM (R404) avec Radio Mobile Online</li>
               <li>Modulations ASK, BPSK, QAM-16 · OFDM</li>
               <li>Mesures sur appareils Rohde &amp; Schwarz</li>
               <li>Analyses MATLAB</li>
             </ul>
-            <div class="comp-logos"><span class="clogo">GSM</span><span class="clogo">OFDM</span><span
-                class="clogo">QAM</span><span class="clogo">MATLAB</span></div>
           </div>
-
           <div class="comp-card">
-            <div class="comp-top" style="--c:#f0ece3">
-              <h3 class="comp-cat">Gestion de projet</h3>
-              <div class="comp-title">Piloter</div>
-            </div>
+            <div class="comp-top"><span class="comp-n">2.8</span><h3 class="comp-cat">Gestion de projet</h3><span class="comp-verb">Piloter</span></div>
             <ul class="comp-list">
               <li>Chef d'une équipe de 5 (Tirelire connectée)</li>
               <li>Méthode agile · Trello · GitHub</li>
               <li>Revues de code</li>
               <li>Documentation technique · rapports d'audit</li>
             </ul>
-            <div class="comp-logos"><span class="clogo">Agile</span><span class="clogo">Trello</span><span
-                class="clogo">GitHub</span></div>
           </div>
-
         </div>
-        <p class="soft-skills reveal"><span>Savoir-être</span> rigueur · discrétion · autonomie · fiabilité · travail en
-          équipe</p>
+        <p class="soft-skills"><span>Savoir-être</span> rigueur · discrétion · autonomie · fiabilité · travail en équipe</p>
       </div>
     </section>
 
-    <!-- PROJECTS -->
-    <section id="projects" class="sec">
-      <div class="sec-inner">
-        <span class="sec-tag reveal">03 — projets</span>
-        <h2 class="sec-h reveal">Ce que <br>j'ai <em>construit</em></h2>
-        <div class="proj-grid reveal">
+    <!-- § 3 CONSTATS (PROJETS) -->
+    <section id="projects" class="sec" data-pg="5">
+      <div class="sec-side">
+        <span class="sec-kind">Chapitre</span>
+        <span class="sec-num">§ 3</span>
+        <span class="sec-label">Projets</span>
+      </div>
+      <div>
+        <h2 class="sec-h reveal">Constats <em>— ce que j'ai fait, et prouvé</em></h2>
+        <p class="sec-intro reveal">Chaque projet est présenté comme un constat d'audit&nbsp;: contexte, travail réalisé, livrable.</p>
 
-          <article class="proj-card featured">
-            <div class="proj-num">SAE 3.04 · Test d'intrusion · 2026 · en binôme</div>
-            <h3 class="proj-title">Audit de sécurité grey-box <br>— compromission totale</h3>
-            <p class="proj-desc">Lab Windows XP et Metasploitable 2. Reconnaissance et scans avec Nmap, Nessus et Burp
-              Suite&nbsp;: 15 vulnérabilités critiques (CVSS 10.0) identifiées. Exploitation d'EternalBlue et de MS08-067
-              avec Metasploit jusqu'aux droits SYSTEM et root, puis persistance. Rapport d'audit de 33 pages&nbsp;: analyse
-              de risques EBIOS RM et plan de remédiation priorisé.</p>
-            <div class="proj-tags">
-              <span class="proj-tag">Nmap</span><span class="proj-tag">Nessus</span><span
-                class="proj-tag">Burp Suite</span><span class="proj-tag">Metasploit</span><span class="proj-tag">EBIOS
-                RM</span><span class="proj-tag">Rapport 33 p.</span>
+        <article class="finding finding--main reveal">
+          <div class="f-head">
+            <span>Constat n° 01</span>
+            <span class="f-sev"><i aria-hidden="true"></i>Sévérité max. relevée&nbsp;: critique</span>
+            <span>CVSS 10.0</span>
+          </div>
+          <div class="f-body">
+            <h3 class="f-title">Audit de sécurité grey-box — compromission totale</h3>
+            <p class="f-ctx">SAE 3.04 · Test d'intrusion · 2026 · en binôme</p>
+            <dl class="f-rows">
+              <div><dt>Périmètre</dt><dd>Lab Windows XP et Metasploitable 2.</dd></div>
+              <div><dt>Méthode</dt><dd>Reconnaissance et scans avec Nmap, Nessus et Burp Suite&nbsp;: <mark>15 vulnérabilités critiques (CVSS 10.0)</mark> identifiées.</dd></div>
+              <div><dt>Résultat</dt><dd>Exploitation d'EternalBlue et de MS08-067 avec Metasploit jusqu'aux <span class="redact">droits SYSTEM et root</span>, puis persistance.</dd></div>
+              <div><dt>Livrable</dt><dd>Rapport d'audit de 33 pages&nbsp;: analyse de risques EBIOS RM et plan de remédiation priorisé.</dd></div>
+            </dl>
+          </div>
+          <div class="f-foot">
+            <div class="tags"><span>Nmap</span><span>Nessus</span><span>Burp Suite</span><span>Metasploit</span><span>EBIOS RM</span><span>Rapport 33 p.</span></div>
+            <a href="https://drive.google.com/drive/folders/1UEnw8GQ3eQhEYMG-lklD8g68oJj9WrDt?usp=drive_link" target="_blank" rel="noopener" class="f-link">Voir le rapport →</a>
+          </div>
+        </article>
+
+        <div class="finding-grid">
+          <article class="finding reveal">
+            <div class="f-head"><span>Constat n° 02</span><span>R409-CYB · Sécurité LAN · 2026</span></div>
+            <div class="f-body">
+              <h3 class="f-title">pfSense et IDS Suricata</h3>
+              <p class="f-desc">Segmentation en VLAN ADMIN, USERS et SERVERS, politique de filtrage pfSense en refus par
+                défaut. Suricata avec les règles Emerging Threats, analyse des journaux pour détecter des intrusions
+                actives.</p>
             </div>
-            <div class="proj-result">↳ Résultat : SYSTEM, root et persistance sur le lab</div>
-            <a href="https://drive.google.com/drive/folders/1UEnw8GQ3eQhEYMG-lklD8g68oJj9WrDt?usp=drive_link"
-              target="_blank" rel="noopener" class="proj-link">Voir le rapport →</a>
+            <div class="f-foot">
+              <div class="tags"><span>pfSense</span><span>Suricata</span><span>IDS/IPS</span><span>VLAN</span></div>
+              <a href="https://drive.google.com/file/d/1PUMOodB8cp7tFYehE1r9FO-kUoaKaKOf/view?usp=drive_link" target="_blank" rel="noopener" class="f-link">Voir le rapport →</a>
+            </div>
           </article>
 
-          <article class="proj-card">
-            <div class="proj-num">R409-CYB · Sécurité LAN · 2026</div>
-            <h3 class="proj-title">pfSense et IDS Suricata</h3>
-            <p class="proj-desc">Segmentation en VLAN ADMIN, USERS et SERVERS, politique de filtrage pfSense en refus par
-              défaut. Suricata avec les règles Emerging Threats, analyse des journaux pour détecter des intrusions
-              actives.</p>
-            <div class="proj-tags"><span class="proj-tag">pfSense</span><span class="proj-tag">Suricata</span><span
-                class="proj-tag">IDS/IPS</span><span class="proj-tag">VLAN</span></div>
-            <a href="https://drive.google.com/file/d/1PUMOodB8cp7tFYehE1r9FO-kUoaKaKOf/view?usp=drive_link"
-              target="_blank" rel="noopener" class="proj-link">Voir le rapport →</a>
+          <article class="finding reveal">
+            <div class="f-head"><span>Constat n° 03</span><span>SAE 3.03 · Infrastructure · 2025</span></div>
+            <div class="f-body">
+              <h3 class="f-title">Refonte du SI du cabinet JurisNova</h3>
+              <p class="f-desc">Architecture multi-sites&nbsp;: routage inter-VLAN, DMZ, PKI interne, STP redondant et
+                parc géré avec GLPI. Flux critiques sécurisés (confidentialité, intégrité, disponibilité) avec pfSense,
+                selon une approche Zero Trust.</p>
+            </div>
+            <div class="f-foot">
+              <div class="tags"><span>VLAN</span><span>pfSense</span><span>PKI</span><span>GLPI</span><span>STP</span></div>
+              <a href="https://drive.google.com/file/d/1IIhjLwrhf0Kj26UcfLF1GT8ULkYUnbX3/view?usp=drive_link" target="_blank" rel="noopener" class="f-link">Voir le rapport →</a>
+            </div>
           </article>
 
-          <article class="proj-card">
-            <div class="proj-num">SAE 3.03 · Infrastructure · 2025</div>
-            <h3 class="proj-title">Refonte du SI du cabinet JurisNova</h3>
-            <p class="proj-desc">Architecture multi-sites&nbsp;: routage inter-VLAN, DMZ, PKI interne, STP redondant et
-              parc géré avec GLPI. Flux critiques sécurisés (confidentialité, intégrité, disponibilité) avec pfSense,
-              selon une approche Zero Trust.</p>
-            <div class="proj-tags"><span class="proj-tag">VLAN</span><span class="proj-tag">pfSense</span><span
-                class="proj-tag">PKI</span><span class="proj-tag">GLPI</span><span class="proj-tag">STP</span></div>
-            <a href="https://drive.google.com/file/d/1IIhjLwrhf0Kj26UcfLF1GT8ULkYUnbX3/view?usp=drive_link"
-              target="_blank" rel="noopener" class="proj-link">Voir le rapport →</a>
+          <article class="finding reveal">
+            <div class="f-head"><span>Constat n° 04</span><span>SAE 3.02 · Développement · 2025 · chef d'équipe</span></div>
+            <div class="f-body">
+              <h3 class="f-title">Tirelire connectée</h3>
+              <p class="f-desc">Chef d'une équipe de 5, en méthode agile (Trello, GitHub), avec revues de code.
+                Application client-serveur Python/Flask&nbsp;: TCP/UDP, API REST, SQLite, authentification
+                multi-profils. Livrée en avance, avec des modules bonus.</p>
+            </div>
+            <div class="f-foot">
+              <div class="tags"><span>Python</span><span>Flask</span><span>TCP/UDP</span><span>SQLite</span></div>
+              <a href="https://drive.google.com/drive/folders/1r8KOT-db5L6D8kfAbbedQQg6sn7gT_JN?usp=drive_link" target="_blank" rel="noopener" class="f-link">Voir le projet →</a>
+            </div>
           </article>
 
-          <article class="proj-card">
-            <div class="proj-num">SAE 3.02 · Développement · 2025 · chef d'équipe</div>
-            <h3 class="proj-title">Tirelire connectée</h3>
-            <p class="proj-desc">Chef d'une équipe de 5, en méthode agile (Trello, GitHub), avec revues de code.
-              Application client-serveur Python/Flask&nbsp;: TCP/UDP, API REST, SQLite, authentification multi-profils.
-              Livrée en avance, avec des modules bonus.</p>
-            <div class="proj-tags"><span class="proj-tag">Python</span><span class="proj-tag">Flask</span><span
-                class="proj-tag">TCP/UDP</span><span class="proj-tag">SQLite</span></div>
-            <a href="https://drive.google.com/drive/folders/1r8KOT-db5L6D8kfAbbedQQg6sn7gT_JN?usp=drive_link"
-              target="_blank" rel="noopener" class="proj-link">Voir le projet →</a>
+          <article class="finding reveal">
+            <div class="f-head"><span>Constat n° 05</span><span>R410 · Cryptographie</span></div>
+            <div class="f-body">
+              <h3 class="f-title">RSA et chiffrement affine</h3>
+              <p class="f-desc">Génération de clés et chiffrement RSA, cryptanalyse du chiffrement affine par analyse de
+                fréquence, étude d'une attaque de l'homme du milieu, introduction à l'algorithme de Shor.</p>
+            </div>
+            <div class="f-foot">
+              <div class="tags"><span>RSA</span><span>Cryptanalyse</span><span>MitM</span></div>
+              <a href="https://drive.google.com/drive/folders/1PsEQU6ICsJQnGDM7DbP4Je7FyIy2z9xB?usp=drive_link" target="_blank" rel="noopener" class="f-link">Voir le projet →</a>
+            </div>
           </article>
 
-          <article class="proj-card">
-            <div class="proj-num">R410 · Cryptographie</div>
-            <h3 class="proj-title">RSA et chiffrement affine</h3>
-            <p class="proj-desc">Génération de clés et chiffrement RSA, cryptanalyse du chiffrement affine par analyse
-              de fréquence, étude d'une attaque de l'homme du milieu, introduction à l'algorithme de Shor.</p>
-            <div class="proj-tags"><span class="proj-tag">RSA</span><span class="proj-tag">Cryptanalyse</span><span
-                class="proj-tag">MitM</span></div>
-            <a href="https://drive.google.com/drive/folders/1PsEQU6ICsJQnGDM7DbP4Je7FyIy2z9xB?usp=drive_link"
-              target="_blank" rel="noopener" class="proj-link">Voir le projet →</a>
+          <article class="finding reveal">
+            <div class="f-head"><span>Constat n° 06</span><span>R405 · Automatisation</span></div>
+            <div class="f-body">
+              <h3 class="f-title">Scripting Bash et Python</h3>
+              <p class="f-desc">TP d'administration UNIX&nbsp;: scripts Bash, gestion des processus, Python, tâches
+                cron, SSH et rsync, pour automatiser des tâches système.</p>
+            </div>
+            <div class="f-foot">
+              <div class="tags"><span>Bash</span><span>Python</span><span>cron</span><span>SSH</span><span>rsync</span></div>
+              <a href="https://drive.google.com/drive/folders/18XUTj2ZMgenFMd6Try_NQWThDe9lJKut?usp=sharing" target="_blank" rel="noopener" class="f-link">Voir le projet →</a>
+            </div>
           </article>
-
-          <article class="proj-card">
-            <div class="proj-num">R405 · Automatisation</div>
-            <h3 class="proj-title">Scripting Bash et Python</h3>
-            <p class="proj-desc">TP d'administration UNIX&nbsp;: scripts Bash, gestion des processus, Python, tâches
-              cron, SSH et rsync, pour automatiser des tâches système.</p>
-            <div class="proj-tags"><span class="proj-tag">Bash</span><span class="proj-tag">Python</span><span
-                class="proj-tag">cron</span><span class="proj-tag">SSH</span><span class="proj-tag">rsync</span></div>
-            <a href="https://drive.google.com/drive/folders/18XUTj2ZMgenFMd6Try_NQWThDe9lJKut?usp=sharing"
-              target="_blank" rel="noopener" class="proj-link">Voir le projet →</a>
-          </article>
-
         </div>
       </div>
     </section>
 
-    <!-- PARCOURS -->
-    <section id="parcours" class="sec">
-      <div class="sec-inner">
-        <span class="sec-tag reveal">04 — parcours</span>
-        <h2 class="sec-h reveal">Par<em>cours</em></h2>
-        <ol class="timeline reveal">
+    <!-- § 4 CHRONOLOGIE (PARCOURS) -->
+    <section id="parcours" class="sec" data-pg="6">
+      <div class="sec-side">
+        <span class="sec-kind">Chapitre</span>
+        <span class="sec-num">§ 4</span>
+        <span class="sec-label">Parcours</span>
+      </div>
+      <div>
+        <h2 class="sec-h reveal">Chronologie <em>des événements</em></h2>
+        <ol class="timeline">
           <li class="tl-item tl-item--next">
             <div class="tl-date">Février 2027 · puis septembre 2027</div>
-            <h3 class="tl-role">Recherche en cours</h3>
-            <div class="tl-where">Stage de 14 à 16 semaines · puis alternance en cycle ingénieur ou master cyber (2 à 3
-              ans)</div>
-            <p class="tl-body">Postes visés&nbsp;: SOC, test d'intrusion, audit de sécurité, sécurité réseau et
-              infrastructures, GRC. Paris et Île-de-France, Bouches-du-Rhône (13).</p>
+            <div class="tl-main">
+              <h3 class="tl-role">Recherche en cours</h3>
+              <p class="tl-where">Stage de 14 à 16 semaines · puis alternance en cycle ingénieur ou master cyber (2 à 3 ans)</p>
+              <p class="tl-body">Postes visés&nbsp;: SOC, test d'intrusion, audit de sécurité, sécurité réseau et
+                infrastructures, GRC. Paris et Île-de-France, Bouches-du-Rhône (13).</p>
+            </div>
           </li>
           <li class="tl-item">
             <div class="tl-date">2024 — 2027 · en cours</div>
-            <h3 class="tl-role">BUT Réseaux &amp; Télé&shy;communications, parcours Cybersécurité</h3>
-            <div class="tl-where">IUT de Villetaneuse · Université Sorbonne Paris Nord · classé 3<sup>e</sup> sur 52</div>
-            <p class="tl-body">Modules&nbsp;: cryptographie, DMZ, PKI et VPN, EBIOS RM, OSPF, BGP et MPLS, réseaux cellulaires et transmission (OFDM, QAM), Linux et
-              Windows, Python et Bash.</p>
+            <div class="tl-main">
+              <h3 class="tl-role">BUT Réseaux &amp; Télé&shy;communications, parcours Cybersécurité</h3>
+              <p class="tl-where">IUT de Villetaneuse · Université Sorbonne Paris Nord · classé 3<sup>e</sup> sur 52</p>
+              <p class="tl-body">Modules&nbsp;: cryptographie, DMZ, PKI et VPN, EBIOS RM, OSPF, BGP et MPLS, réseaux
+                cellulaires et transmission (OFDM, QAM), Linux et Windows, Python et Bash.</p>
+            </div>
           </li>
           <li class="tl-item">
             <div class="tl-date">Avril — juin 2026</div>
-            <h3 class="tl-role">Stagiaire cybersécurité (SSI)</h3>
-            <div class="tl-where">Mairie de Noisy-le-Grand (93) · Direction des systèmes d'information · sous la
-              supervision du RSSI</div>
-            <ul class="tl-body">
-              <li>Déploiement d'un réseau honeypot intégré au système d'information.</li>
-              <li>Remise en service de la sonde de détection d'intrusion automatisée de la collectivité.</li>
-              <li>Audits de vulnérabilités avec Nmap et Nessus, et rédaction de la documentation SSI.</li>
-              <li>Configuration de serveurs virtualisés et d'un NAS pour la DSI.</li>
-            </ul>
+            <div class="tl-main">
+              <h3 class="tl-role">Stagiaire cybersécurité (SSI)</h3>
+              <p class="tl-where">Mairie de Noisy-le-Grand (93) · Direction des systèmes d'information · sous la
+                supervision du RSSI</p>
+              <ul class="tl-body">
+                <li>Déploiement d'un réseau honeypot intégré au système d'information.</li>
+                <li>Remise en service de la sonde de détection d'intrusion automatisée de la collectivité.</li>
+                <li>Audits de vulnérabilités avec Nmap et Nessus, et rédaction de la documentation SSI.</li>
+                <li>Configuration de serveurs virtualisés et d'un NAS pour la DSI.</li>
+              </ul>
+            </div>
           </li>
           <li class="tl-item">
             <div class="tl-date">2025</div>
-            <h3 class="tl-role">Agent de service professionnel, horaires de nuit</h3>
-            <div class="tl-where">SNCE · Marseille (13)</div>
-            <p class="tl-body">Travail de nuit en autonomie, dans le respect strict des délais et des consignes.</p>
+            <div class="tl-main">
+              <h3 class="tl-role">Agent de service professionnel, horaires de nuit</h3>
+              <p class="tl-where">SNCE · Marseille (13)</p>
+              <p class="tl-body">Travail de nuit en autonomie, dans le respect strict des délais et des consignes.</p>
+            </div>
           </li>
           <li class="tl-item">
             <div class="tl-date">2024</div>
-            <h3 class="tl-role">Baccalauréat général, mention Bien</h3>
-            <div class="tl-where">Lycée Denis Diderot · spécialités Mathématiques et Physique-Chimie</div>
+            <div class="tl-main">
+              <h3 class="tl-role">Baccalauréat général, mention Bien</h3>
+              <p class="tl-where">Lycée Denis Diderot · spécialités Mathématiques et Physique-Chimie</p>
+            </div>
           </li>
         </ol>
       </div>
     </section>
 
-    <!-- CONTACT -->
-    <section id="contact" class="sec">
-      <div class="sec-inner">
-        <div class="contact-head">
-          <div>
-            <span class="sec-tag reveal">05 — contact.sh</span>
-            <h2 class="sec-h reveal">Travail<br>lons <em>ensemble</em></h2>
-          </div>
-          <div class="lock-wrap" id="lock-wrap" aria-hidden="true">
-            <pre class="lock-fallback">
+    <!-- FIN DU RAPPORT (CONTACT) -->
+    <section id="contact" class="end" data-pg="7">
+      <div class="end-head">
+        <div>
+          <span class="sec-kind">§ 5 — Contact</span>
+          <h2 class="end-big">Fin du <em>rapport.</em></h2>
+        </div>
+        <div class="lock-wrap" id="lock-wrap" aria-hidden="true">
+          <pre class="lock-fallback">
          .--------.
         / .------. \
        / /        \ \
@@ -535,72 +514,50 @@
     |:::::::|__|:::::::|
     |::::::::::::::::::|
     '------------------'</pre>
-            <canvas id="lock-canvas"></canvas>
-            <span class="lock-tag">// survolez pour déverrouiller</span>
-          </div>
+          <canvas id="lock-canvas"></canvas>
+          <span class="lock-tag">survolez pour déverrouiller</span>
         </div>
-        <div class="contact-grid">
-          <div>
-            <a class="contact-line" href="mailto:aminechahid.mohamedelamine@gmail.com">
-              <span class="label">Email</span>
-              aminechahid.mohamedelamine@gmail.com
-            </a>
-            <a class="contact-line" href="https://www.linkedin.com/in/amine-mohamed-elamine" target="_blank"
-              rel="noopener">
-              <span class="label">LinkedIn</span>
-              linkedin.com/in/amine-mohamed-elamine ↗
-            </a>
-            <a class="contact-line" href="https://github.com/Amine-creator13" target="_blank" rel="noopener">
-              <span class="label">GitHub</span>
-              github.com/Amine-creator13 ↗
-            </a>
-            <div class="contact-line contact-line--static">
-              <span class="label">Lieu</span>
-              Paris · mobile en Île-de-France et dans les Bouches-du-Rhône (13)
-            </div>
-            <a class="contact-line" href="cv/CV_Stage_Cybersecurite_Amine_MOHAMED_ELAMINE.pdf" target="_blank"
-              rel="noopener">
-              <span class="label">CV stage</span>
-              Télécharger (PDF) ↗
-            </a>
-            <a class="contact-line" href="cv/CV_Alternance_Cybersecurite_Amine_MOHAMED_ELAMINE.pdf" target="_blank"
-              rel="noopener">
-              <span class="label">CV alternance</span>
-              Télécharger (PDF) ↗
-            </a>
-          </div>
-          <div class="avail-box">
-            <span class="avail-title">// statut_actuel</span>
-            <div class="avail-big">En recherche</div>
-            <dl class="avail-list">
-              <dt>Stage</dt>
-              <dd>14 à 16 semaines (4 mois au plus) à partir de février 2027. SOC, test d'intrusion ou audit de
-                sécurité.</dd>
-              <dt>Alternance</dt>
-              <dd>À partir de septembre 2027, en cycle ingénieur ou en master cybersécurité, pour 2 à 3 ans.</dd>
-            </dl>
+      </div>
 
-            <form class="mail-form" onsubmit="sendMail(event)">
-              <div class="mail-form__h">Envoyer un message direct</div>
-              <label class="sr-only" for="contact-email">Votre email</label>
-              <input type="email" id="contact-email" placeholder="Votre email" autocomplete="email" />
-              <label class="sr-only" for="contact-subject">Sujet</label>
-              <input type="text" id="contact-subject" placeholder="Sujet" />
-              <label class="sr-only" for="contact-msg">Votre message</label>
-              <textarea id="contact-msg" rows="3" placeholder="Votre message..."></textarea>
-              <button type="submit" class="btn-acid">Envoyer →</button>
-            </form>
-
-            <p class="rgpd">Ce formulaire ouvre votre logiciel de messagerie. Aucune donnée n'est stockée par ce site.</p>
-          </div>
+      <div class="end-grid">
+        <div>
+          <p class="end-kicker">Recommandation finale</p>
+          <p class="end-reco">Convoquer l'auditeur en entretien.</p>
+          <dl class="status">
+            <div><dt>Stage</dt><dd>14 à 16 semaines (4 mois au plus) à partir de février 2027. SOC, test d'intrusion ou audit de sécurité.</dd></div>
+            <div><dt>Alternance</dt><dd>À partir de septembre 2027, en cycle ingénieur ou en master cybersécurité, pour 2 à 3 ans.</dd></div>
+          </dl>
+          <p class="end-kicker end-kicker--gap">Coordonnées de l'auditeur</p>
+          <ul class="contact-lines">
+            <li><a href="mailto:aminechahid.mohamedelamine@gmail.com"><span>Email</span>aminechahid.mohamedelamine@gmail.com</a></li>
+            <li><a href="https://www.linkedin.com/in/amine-mohamed-elamine" target="_blank" rel="noopener"><span>LinkedIn</span>linkedin.com/in/amine-mohamed-elamine ↗</a></li>
+            <li><a href="https://github.com/Amine-creator13" target="_blank" rel="noopener"><span>GitHub</span>github.com/Amine-creator13 ↗</a></li>
+            <li><div><span>Lieu</span>Paris · mobile en Île-de-France et dans les Bouches-du-Rhône (13)</div></li>
+            <li><a href="cv/CV_Stage_Cybersecurite_Amine_MOHAMED_ELAMINE.pdf" target="_blank" rel="noopener"><span>CV stage</span>Télécharger (PDF) ↗</a></li>
+            <li><a href="cv/CV_Alternance_Cybersecurite_Amine_MOHAMED_ELAMINE.pdf" target="_blank" rel="noopener"><span>CV alternance</span>Télécharger (PDF) ↗</a></li>
+          </ul>
         </div>
+
+        <form class="mail-form" onsubmit="sendMail(event)">
+          <p class="end-kicker">Visa du recruteur</p>
+          <p class="form-intro">Laissez un message&nbsp;: il s'ouvre dans votre logiciel de messagerie.</p>
+          <label for="contact-email">Votre email</label>
+          <input type="email" id="contact-email" placeholder="nom@entreprise.fr" autocomplete="email" />
+          <label for="contact-subject">Sujet</label>
+          <input type="text" id="contact-subject" placeholder="Stage SOC, février 2027" />
+          <label for="contact-msg">Message</label>
+          <textarea id="contact-msg" rows="4" placeholder="Votre message…"></textarea>
+          <button type="submit" class="btn">Signer et envoyer →</button>
+          <p class="rgpd">Ce formulaire ouvre votre logiciel de messagerie. Aucune donnée n'est stockée par ce site.</p>
+        </form>
       </div>
     </section>
   </main>
 
-  <footer>
+  <footer class="colophon">
     <span>© 2026 Amine Chahid MOHAMED ELAMINE</span>
     <span>BUT R&amp;T · Cybersécurité · IUT de Villetaneuse</span>
+    <span>Fin du document · p. 7/7</span>
   </footer>
 
   <script src="script.js" defer></script>

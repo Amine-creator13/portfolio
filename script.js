@@ -3,6 +3,7 @@
 
   var root = document.documentElement;
   var osReduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var hasIO = 'IntersectionObserver' in window;
 
   /* ── ANIMATIONS : réglage du système, sauf choix explicite avec le bouton « Animations » ──
      reducedMQ imite un MediaQueryList (matches + addEventListener) pour les scènes 3D. */
@@ -10,7 +11,7 @@
     matches: false,
     _fns: [],
     addEventListener: function (type, fn) { this._fns.push(fn); },
-    removeEventListener: function () {}
+    removeEventListener: function () { }
   };
   function storedMotion() { try { return localStorage.getItem('motion'); } catch (e) { return null; } }
   function computeReduced() { var p = storedMotion(); return p ? p === 'off' : osReduceMQ.matches; }
@@ -35,93 +36,156 @@
       applyMotion();
     });
   }
-  var finePointerMQ = window.matchMedia('(hover: hover) and (pointer: fine)');
+  function animOK() { return !reducedMQ.matches; }
 
-  /* ── CURSEUR (souris uniquement, désactivé si « réduire les animations ») ── */
-  var cur = document.getElementById('cursor');
-  var ring = document.getElementById('cursor-ring');
-  function setupCursor() {
-    var on = finePointerMQ.matches && !reducedMQ.matches;
-    root.classList.toggle('has-cursor', on);
+  /* ── DATE D'ÉDITION DU RAPPORT ── */
+  var today = document.getElementById('today');
+  if (today) {
+    var d = new Date();
+    today.textContent = d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    today.setAttribute('datetime', d.toISOString().slice(0, 10));
   }
-  setupCursor();
-  reducedMQ.addEventListener('change', setupCursor);
-  if (finePointerMQ.addEventListener) finePointerMQ.addEventListener('change', setupCursor);
-  document.addEventListener('mousemove', function (e) {
-    if (!root.classList.contains('has-cursor')) return;
-    root.classList.add('cursor-live');
-    cur.style.left = e.clientX + 'px'; cur.style.top = e.clientY + 'px';
-    ring.style.left = e.clientX + 'px'; ring.style.top = e.clientY + 'px';
-  }, { passive: true });
-  document.addEventListener('mouseover', function (e) {
-    var hit = e.target.closest && e.target.closest('a,button,.proj-card,.node-group,input,textarea');
-    ring.style.transform = hit ? 'translate(-50%,-50%) scale(2.5)' : 'translate(-50%,-50%) scale(1)';
-    cur.style.background = hit ? 'transparent' : 'var(--acid)';
-  });
 
-  /* ── FORMULAIRE : ouvre le logiciel de messagerie ── */
+  /* ── FORMULAIRE : ouvre le logiciel de messagerie, vers l'adresse du lien « Email » de la page ── */
   window.sendMail = function (ev) {
     if (ev) ev.preventDefault();
+    var link = document.querySelector('.contact-lines a[href^="mailto:"]');
+    if (!link) return;
+    var to = link.getAttribute('href').split('?')[0];
     var email = document.getElementById('contact-email').value;
     var subj = document.getElementById('contact-subject').value || 'Prise de contact — Portfolio';
     var msg = document.getElementById('contact-msg').value || '';
     var body = email ? 'De : ' + email + '\n\nMessage :\n' + msg : msg;
-    window.location.href = 'mailto:aminechahid.mohamedelamine@gmail.com?subject=' +
-      encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
+    window.location.href = to + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
   };
 
+  /* ── § 0 RECONNAISSANCE : uniquement des valeurs lues dans le navigateur, rien n'est envoyé ── */
+  var printout = document.getElementById('printout');
+  if (printout) {
+    var ua = navigator.userAgent;
+    var os = /Windows NT 10/.test(ua) ? 'Windows 10 ou 11' : /Windows/.test(ua) ? 'Windows'
+      : /iPhone|iPad/.test(ua) ? 'iOS' : /Mac OS X/.test(ua) ? 'macOS' : /Android/.test(ua) ? 'Android'
+        : /CrOS/.test(ua) ? 'ChromeOS' : /Linux/.test(ua) ? 'Linux' : 'non identifié';
+    var br = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox'
+      : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'non identifié';
+    var ver = (ua.match(/(?:Edg|OPR|Firefox|Chrome)\/(\d+)/) || ua.match(/Version\/(\d+)/) || [])[1];
+    var mq = function (q) { return window.matchMedia(q).matches; };
+    var tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { }
+    var ref = 'accès direct';
+    try { if (document.referrer) ref = new URL(document.referrer).hostname; } catch (e) { }
+    var rows = [
+      ['Fuseau horaire', tz || 'non communiqué'],
+      ['Heure locale', new Date().toLocaleTimeString('fr-FR')],
+      ['Langue', navigator.language || 'non communiquée'],
+      ['Système', os],
+      ['Navigateur', br + (ver ? ' ' + ver : '')],
+      ['Écran', screen.width + ' × ' + screen.height + ' px'],
+      ['Processeur', navigator.hardwareConcurrency ? navigator.hardwareConcurrency + ' cœurs logiques' : 'non communiqué'],
+      ['Saisie', mq('(pointer: coarse)') ? 'écran tactile' : 'souris ou pavé tactile'],
+      ['Thème préféré', mq('(prefers-color-scheme: dark)') ? 'sombre' : 'clair'],
+      ['Animations', osReduceMQ.matches ? 'réduites par le système' : 'autorisées par le système'],
+      ['Provenance', ref]
+    ];
+    rows.forEach(function (r) {
+      var row = document.createElement('div');
+      row.className = 'row';
+      var k = document.createElement('span'); k.className = 'k'; k.textContent = r[0];
+      var dots = document.createElement('span'); dots.className = 'dots'; dots.setAttribute('aria-hidden', 'true');
+      var v = document.createElement('span'); v.className = 'v'; v.textContent = r[1];
+      row.appendChild(k); row.appendChild(dots); row.appendChild(v);
+      printout.appendChild(row);
+    });
+    var foot = document.createElement('p');
+    foot.className = 'printout-foot';
+    foot.textContent = 'Lecture locale · aucune donnée transmise';
+    printout.appendChild(foot);
+  }
+
+  /* ── APPARITIONS À LA LECTURE (titres, surligneur, tampon, caviardage, reconnaissance) ── */
+  function printRows() {
+    if (!printout) return;
+    var rs = printout.querySelectorAll('.row');
+    rs.forEach(function (r, i) { setTimeout(function () { r.classList.add('on'); }, animOK() ? 110 * i : 0); });
+  }
+  var watched = document.querySelectorAll('.reveal, mark, .stamp, .redact, #printout');
+  if (!hasIO) {
+    watched.forEach(function (el) { el.classList.add('on'); });
+    printRows();
+  } else {
+    var ro = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        if (e.target === printout) printRows();
+        else e.target.classList.add('on');
+        ro.unobserve(e.target);
+      });
+    }, { threshold: 0.25, rootMargin: '0px 0px -8% 0px' });
+    watched.forEach(function (el) { ro.observe(el); });
+  }
+
+  /* ── NUMÉRO DE PAGE DANS L'EN-TÊTE ── */
+  var pgNow = document.getElementById('pg-now');
+  var pages = document.querySelectorAll('[data-pg]');
+  function updatePage() {
+    var mark = window.innerHeight * 0.45, p = '1';
+    pages.forEach(function (s) { if (s.getBoundingClientRect().top < mark) p = s.getAttribute('data-pg'); });
+    if (pgNow && pgNow.textContent !== p) pgNow.textContent = p;
+  }
+
   /* ── CARTE DES COMPÉTENCES (uniquement ce qui figure dans les CV et les projets) ── */
+  var INK = '#06090f', RED = '#d7263d', ACID = '#c8ff00', PAPER = '#f0ece3', FAINT = 'rgba(6,9,15,0.16)';
   var skillData = {
     pentest: {
-      label: 'Pentest', icon: 'PT', x: 170, y: 250, color: '#ff2d55',
+      label: 'Pentest', icon: 'PT', x: 170, y: 250, red: true,
       detail: '<strong>Nmap · Nessus · OpenVAS · Metasploit · Burp Suite · Kali</strong> — Audit grey-box en binôme : 15 vulnérabilités critiques (CVSS 10.0) identifiées, exploitation d\'EternalBlue et de MS08-067 jusqu\'à SYSTEM, root et persistance. Rapport de 33 pages. Tests boîte grise et boîte noire, PTES, OWASP Top 10.'
     },
     ctf: {
-      label: 'CTF · OSINT', icon: 'CTF', x: 120, y: 390, color: '#ff2d55',
+      label: 'CTF · OSINT', icon: 'CTF', x: 120, y: 390, red: true,
       detail: '<strong>TryHackMe · Root-Me · OSINT</strong> — Pratique des CTF en dehors des cours : reconnaissance, exploitation web, Hydra, SQLmap, John the Ripper. Veille du CERT-FR et de l\'ANSSI.'
     },
     firewall: {
-      label: 'Pare-feu', icon: 'FW', x: 110, y: 120, color: '#c8ff00',
+      label: 'Pare-feu', icon: 'FW', x: 110, y: 120,
       detail: '<strong>pfSense · VLAN · DMZ</strong> — Segmentation en VLAN ADMIN, USERS et SERVERS, politique de filtrage en refus par défaut (R409), flux critiques sécurisés selon une approche Zero Trust (JurisNova).'
     },
     soc: {
-      label: 'IDS / SOC', icon: 'IDS', x: 300, y: 110, color: '#0a84ff',
+      label: 'IDS / SOC', icon: 'IDS', x: 300, y: 110,
       detail: '<strong>Suricata · Snort · SIEM · EDR · honeypot · Wireshark · TCPdump</strong> — Suricata avec les règles Emerging Threats et analyse des journaux (R409). En stage : déploiement d\'un réseau honeypot et remise en service de la sonde de détection d\'intrusion de la collectivité. Threat Hunting, réponse à incident (DFIR), forensics, analyse PCAP.'
     },
     grc: {
-      label: 'GRC', icon: 'GRC', x: 440, y: 230, color: '#c8ff00',
+      label: 'GRC', icon: 'GRC', x: 440, y: 230,
       detail: '<strong>EBIOS RM · ISO 27001 · ISO 27005 · PSSI · RGPD · NIS2 · DORA</strong> — Analyse de risques EBIOS RM et plan de remédiation priorisé dans le rapport d\'audit, documentation SSI rédigée en stage.'
     },
     crypto: {
-      label: 'Crypto', icon: 'RSA', x: 330, y: 380, color: '#0a84ff',
+      label: 'Crypto', icon: 'RSA', x: 330, y: 380,
       detail: '<strong>RSA · PKI · cryptanalyse</strong> — Génération de clés et chiffrement RSA, cryptanalyse du chiffrement affine par analyse de fréquence, attaque de l\'homme du milieu (R410). PKI interne (JurisNova).'
     },
     reseau: {
-      label: 'Réseaux', icon: 'NET', x: 600, y: 120, color: '#bf5fff',
+      label: 'Réseaux', icon: 'NET', x: 600, y: 120,
       detail: '<strong>VLAN · STP · VPN · DMZ · PKI · OSPF · BGP · MPLS · RIP · EIGRP · MP-BGP · VRF</strong> — Architecture multi-sites avec routage inter-VLAN et STP redondant (JurisNova). Services DNS, DHCP, FTP, Samba et NFS.'
     },
     systemes: {
-      label: 'Systèmes', icon: 'SYS', x: 640, y: 330, color: '#f0ece3',
+      label: 'Systèmes', icon: 'SYS', x: 640, y: 330,
       detail: '<strong>Windows Server · Active Directory · LDAP · Linux Debian · GLPI</strong> — Configuration de serveurs virtualisés et d\'un NAS en stage, gestion de parc avec GLPI. MySQL, MariaDB, Apache.'
     },
     python: {
-      label: 'Python', icon: 'PY', x: 810, y: 220, color: '#c8ff00',
+      label: 'Python', icon: 'PY', x: 810, y: 220,
       detail: '<strong>Python · Flask · API REST · TCP/UDP · SQLite</strong> — Tirelire connectée : application client-serveur avec authentification multi-profils, livrée en avance.'
     },
     bash: {
-      label: 'Bash', icon: 'SH', x: 860, y: 380, color: '#f0ece3',
+      label: 'Bash', icon: 'SH', x: 860, y: 380,
       detail: '<strong>Bash · PowerShell · cron · SSH · rsync</strong> — Automatisation de tâches système (R405).'
     },
     telco: {
-      label: 'Télécom', icon: 'RF', x: 780, y: 70, color: '#0a84ff',
+      label: 'Télécom', icon: 'RF', x: 780, y: 70,
       detail: '<strong>GSM · OFDM · QAM · MATLAB · Radio Mobile Online</strong> — Simulations de couverture radio GSM (R404), modulations ASK, BPSK et QAM-16 sur appareils Rohde & Schwarz, analyses MATLAB.'
     },
     web: {
-      label: 'Web', icon: 'WEB', x: 1010, y: 300, color: '#f0ece3',
+      label: 'Web', icon: 'WEB', x: 1010, y: 300,
       detail: '<strong>HTML · CSS · JavaScript · PHP · MySQL · Apache</strong> — Développement web et interfaces client-serveur. Arduino.'
     },
     projet: {
-      label: 'Gestion de projet', icon: 'PM', x: 980, y: 140, color: '#f0ece3',
+      label: 'Gestion de projet', icon: 'PM', x: 980, y: 140,
       detail: '<strong>Méthode agile · Trello · GitHub · revues de code</strong> — Chef d\'une équipe de 5 sur la Tirelire connectée, documentation technique et rapports d\'audit.'
     }
   };
@@ -136,250 +200,150 @@
   var svgEl = document.getElementById('topo-svg');
   if (svgEl) {
     var NS = 'http://www.w3.org/2000/svg';
-    var gEdges = document.createElementNS(NS, 'g');
-    var edgeEls = [];
-    edges.forEach(function (pair) {
+    var mk = function (tag, attrs) {
+      var el = document.createElementNS(NS, tag);
+      for (var a in attrs) el.setAttribute(a, attrs[a]);
+      return el;
+    };
+    // Fond : quadrillage de papier millimétré
+    var grid = mk('g', { stroke: 'rgba(6,9,15,0.06)', 'stroke-width': '1' });
+    for (var gx = 50; gx < 1100; gx += 50) grid.appendChild(mk('line', { x1: gx, y1: 0, x2: gx, y2: 470 }));
+    for (var gy = 50; gy < 470; gy += 50) grid.appendChild(mk('line', { x1: 0, y1: gy, x2: 1100, y2: gy }));
+    svgEl.appendChild(grid);
+
+    var gEdges = mk('g', {});
+    var edgeEls = edges.map(function (pair) {
       var na = skillData[pair[0]], nb = skillData[pair[1]];
-      var line = document.createElementNS(NS, 'line');
-      line.setAttribute('x1', na.x); line.setAttribute('y1', na.y);
-      line.setAttribute('x2', nb.x); line.setAttribute('y2', nb.y);
-      line.setAttribute('stroke', 'rgba(240,236,227,0.1)'); line.setAttribute('stroke-width', '1');
+      var line = mk('line', { x1: na.x, y1: na.y, x2: nb.x, y2: nb.y, stroke: FAINT, 'stroke-width': '1' });
       line.dataset.a = pair[0]; line.dataset.b = pair[1];
-      gEdges.appendChild(line); edgeEls.push(line);
+      gEdges.appendChild(line);
+      return line;
     });
     svgEl.appendChild(gEdges);
 
-    // Paquets qui circulent sur les liens (au-dessus des liens, sous les nœuds)
-    var gPackets = document.createElementNS(NS, 'g');
-    gPackets.setAttribute('class', 'topo-packets');
+    // Paquets : petits carrés d'encre qui circulent sur les liens
+    var gPackets = mk('g', { class: 'topo-packets' });
     svgEl.appendChild(gPackets);
     var packets = [];
     var selectedKey = null;
-    function pickEdge(p) {
+    var pickEdge = function (p) {
       var pool = [];
-      if (selectedKey) {
-        edges.forEach(function (e, i) { if (e[0] === selectedKey || e[1] === selectedKey) pool.push(i); });
-      }
+      if (selectedKey) edges.forEach(function (e, i) { if (e[0] === selectedKey || e[1] === selectedKey) pool.push(i); });
       p.e = pool.length ? pool[(Math.random() * pool.length) | 0] : (Math.random() * edges.length) | 0;
       p.dir = selectedKey ? (edges[p.e][0] === selectedKey ? 1 : -1) : (Math.random() < 0.5 ? 1 : -1);
       p.t = 0;
       p.sp = 0.5 + Math.random() * 0.6;
-    }
-    for (var pi = 0; pi < 14; pi++) {
-      var pc = document.createElementNS(NS, 'circle');
-      pc.setAttribute('r', '2.6');
-      pc.setAttribute('opacity', '0');
-      gPackets.appendChild(pc);
-      var pkt = { el: pc };
+    };
+    for (var pi = 0; pi < 12; pi++) {
+      var pr = mk('rect', { width: '5', height: '5', x: '-2.5', y: '-2.5', fill: INK, opacity: '0' });
+      gPackets.appendChild(pr);
+      var pkt = { el: pr };
       pickEdge(pkt);
       pkt.t = Math.random();
       packets.push(pkt);
     }
-    function movePackets(dt) {
+    var movePackets = function (dt) {
       packets.forEach(function (p) {
-        p.t += dt * p.sp * 0.55;
+        p.t += dt * p.sp * 0.5;
         if (p.t >= 1) pickEdge(p);
         var e = edges[p.e];
         var a = skillData[p.dir > 0 ? e[0] : e[1]], b = skillData[p.dir > 0 ? e[1] : e[0]];
-        p.el.setAttribute('cx', (a.x + (b.x - a.x) * p.t).toFixed(1));
-        p.el.setAttribute('cy', (a.y + (b.y - a.y) * p.t).toFixed(1));
-        p.el.setAttribute('fill', selectedKey ? skillData[selectedKey].color : a.color);
+        var x = a.x + (b.x - a.x) * p.t, y = a.y + (b.y - a.y) * p.t;
+        p.el.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')');
+        p.el.setAttribute('fill', selectedKey && skillData[selectedKey].red ? RED : INK);
         p.el.setAttribute('opacity', Math.sin(Math.PI * p.t).toFixed(2));
       });
-    }
+    };
 
     var nodeEls = [];
-    var rings = [];
     var det = document.getElementById('skill-detail');
-
-    function selectNode(key) {
+    var selectNode = function (key) {
       var s = skillData[key];
       selectedKey = key;
       packets.forEach(function (p) { pickEdge(p); p.t = Math.random() * 0.5; });
       edgeEls.forEach(function (e) {
         var active = e.dataset.a === key || e.dataset.b === key;
-        e.setAttribute('stroke', active ? s.color : 'rgba(240,236,227,0.1)');
+        e.setAttribute('stroke', active ? (s.red ? RED : INK) : FAINT);
         e.setAttribute('stroke-width', active ? '2' : '1');
       });
       var related = {}; related[key] = true;
       edges.forEach(function (p) { if (p[0] === key) related[p[1]] = true; if (p[1] === key) related[p[0]] = true; });
       nodeEls.forEach(function (ng) {
-        ng.style.opacity = related[ng.dataset.key] ? '1' : '0.3';
-        ng.setAttribute('aria-pressed', ng.dataset.key === key ? 'true' : 'false');
+        var k = ng.dataset.key;
+        ng.style.opacity = related[k] ? '1' : '0.32';
+        ng.setAttribute('aria-pressed', k === key ? 'true' : 'false');
+        ng.querySelector('.node-circle').setAttribute('fill', k === key ? ACID : PAPER);
       });
-      det.innerHTML = s.detail; det.classList.add('active');
-    }
+      det.innerHTML = s.detail;
+      det.classList.add('active');
+    };
 
     Object.keys(skillData).forEach(function (key) {
       var s = skillData[key];
-      var g = document.createElementNS(NS, 'g');
-      g.setAttribute('class', 'node-group');
-      g.setAttribute('transform', 'translate(' + s.x + ',' + s.y + ')');
-      g.setAttribute('tabindex', '0');
-      g.setAttribute('role', 'button');
-      g.setAttribute('aria-pressed', 'false');
-      g.setAttribute('aria-label', s.label);
+      var col = s.red ? RED : INK;
+      var g = mk('g', {
+        class: 'node-group', transform: 'translate(' + s.x + ',' + s.y + ')', tabindex: '0',
+        role: 'button', 'aria-pressed': 'false', 'aria-label': s.label
+      });
       g.dataset.key = key;
-      var outerRing = document.createElementNS(NS, 'circle');
-      outerRing.setAttribute('r', '30'); outerRing.setAttribute('fill', 'transparent');
-      outerRing.setAttribute('stroke', s.color); outerRing.setAttribute('stroke-width', '1'); outerRing.setAttribute('opacity', '0.25');
-      var c = document.createElementNS(NS, 'circle');
-      c.setAttribute('r', '22'); c.setAttribute('fill', '#0d1220');
-      c.setAttribute('stroke', s.color); c.setAttribute('stroke-width', '1.5');
-      c.setAttribute('class', 'node-circle');
-      var ico = document.createElementNS(NS, 'text');
-      ico.setAttribute('y', '1'); ico.textContent = s.icon; ico.setAttribute('class', 'node-icon');
-      ico.setAttribute('fill', s.color);
-      var lbl = document.createElementNS(NS, 'text');
-      lbl.setAttribute('y', '46'); lbl.textContent = s.label; lbl.setAttribute('class', 'node-label');
-      g.appendChild(outerRing); g.appendChild(c); g.appendChild(ico); g.appendChild(lbl);
+      g.appendChild(mk('circle', { r: '30', fill: 'none', stroke: col, 'stroke-width': '1', 'stroke-dasharray': '2 4', opacity: '0.45' }));
+      g.appendChild(mk('circle', { r: '22', fill: PAPER, stroke: col, 'stroke-width': '1.4', class: 'node-circle' }));
+      var ico = mk('text', { y: '1', class: 'node-icon', fill: col }); ico.textContent = s.icon;
+      var lbl = mk('text', { y: '48', class: 'node-label' }); lbl.textContent = s.label;
+      g.appendChild(ico); g.appendChild(lbl);
       svgEl.appendChild(g);
-      nodeEls.push(g); rings.push(outerRing);
+      nodeEls.push(g);
       g.addEventListener('click', function () { selectNode(key); });
       g.addEventListener('keydown', function (e) {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectNode(key); }
       });
     });
 
-    // Pulsation des anneaux : seulement quand la carte est visible et si les animations sont permises
-    var pt = 0, topoVisible = false, topoRaf = 0;
-    var lastNodeT = 0;
-    function animNodes(now) {
-      var dt = lastNodeT ? Math.min((now - lastNodeT) / 1000, 0.05) : 0.016;
-      lastNodeT = now;
+    // Les paquets ne circulent que si la carte est visible et si les animations sont permises
+    var topoVisible = false, topoRaf = 0, lastT = 0;
+    var animNodes = function (now) {
+      var dt = lastT ? Math.min((now - lastT) / 1000, 0.05) : 0.016;
+      lastT = now;
       movePackets(dt);
-      pt += 0.018;
-      for (var i = 0; i < rings.length; i++) {
-        rings[i].setAttribute('opacity', (0.15 + 0.12 * Math.sin(pt + i * 0.7)).toFixed(3));
-        rings[i].setAttribute('r', (27 + 3 * Math.sin(pt + i * 0.5)).toFixed(2));
-      }
       topoRaf = requestAnimationFrame(animNodes);
-    }
-    function updateTopoLoop() {
+    };
+    var updateTopoLoop = function () {
       cancelAnimationFrame(topoRaf);
-      lastNodeT = 0;
-      var run = topoVisible && !reducedMQ.matches && !document.hidden;
-      gPackets.style.display = reducedMQ.matches ? 'none' : '';
-      if (run) topoRaf = requestAnimationFrame(animNodes);
-    }
-    if ('IntersectionObserver' in window) {
+      lastT = 0;
+      gPackets.style.display = animOK() ? '' : 'none';
+      if (topoVisible && animOK() && !document.hidden) topoRaf = requestAnimationFrame(animNodes);
+    };
+    if (hasIO) {
       new IntersectionObserver(function (entries) {
         topoVisible = entries[0].isIntersecting; updateTopoLoop();
       }).observe(svgEl);
     }
     document.addEventListener('visibilitychange', updateTopoLoop);
-    if (reducedMQ.addEventListener) reducedMQ.addEventListener('change', updateTopoLoop);
+    reducedMQ.addEventListener('change', updateTopoLoop);
+    updateTopoLoop();
   }
 
-  function animOK() { return !reducedMQ.matches; }
-
-  /* ── TEXTE « DÉCHIFFRÉ » (étiquettes en police mono) ──
-     Le texte réel reste dans la page (lu par les lecteurs d'écran et les ATS) ;
-     seule une copie décorative, masquée aux technologies d'assistance, défile. */
-  var GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&$@<>/=+*';
-  function scramble(el, delay) {
-    if (!animOK() || !el || el.dataset.scr) return;
-    el.dataset.scr = '1';
-    setTimeout(function () {
-      var text = el.textContent.replace(/\s+/g, ' ').trim();
-      var over = document.createElement('span');
-      over.className = 'scr-over';
-      over.setAttribute('aria-hidden', 'true');
-      over.style.color = getComputedStyle(el).color;
-      el.classList.add('scr-run');
-      el.appendChild(over);
-      var t0 = performance.now(), dur = Math.min(900, 280 + text.length * 22);
-      (function step(now) {
-        var p = Math.min(1, (now - t0) / dur);
-        var n = Math.floor(p * text.length), out = '';
-        for (var i = 0; i < text.length; i++) {
-          var ch = text.charAt(i);
-          out += i < n || ch === ' ' || ch === '·' || ch === '—' ? ch : GLYPHS.charAt((Math.random() * GLYPHS.length) | 0);
-        }
-        over.textContent = out;
-        if (p < 1) requestAnimationFrame(step);
-        else { el.classList.remove('scr-run'); over.remove(); }
-      })(t0);
-    }, delay || 0);
-  }
-
-  /* ── TITRES : barre de « déclassification » qui balaie puis révèle le texte ── */
-  if (animOK() && 'IntersectionObserver' in window) {
-    document.querySelectorAll('.sec-h.reveal').forEach(function (h) {
-      var inner = document.createElement('span');
-      inner.className = 'redact-txt';
-      while (h.firstChild) inner.appendChild(h.firstChild);
-      h.appendChild(inner);
-      h.classList.add('redact');
-    });
-  }
-
-  /* ── APPARITION AU DÉFILEMENT ── */
-  function onReveal(el) {
-    if (el.classList.contains('sec-tag')) scramble(el);
-    el.querySelectorAll('.proj-num, .tl-date, .avail-title').forEach(function (s, i) { scramble(s, 120 + i * 90); });
-  }
-  var reveals = document.querySelectorAll('.reveal');
-  if (!('IntersectionObserver' in window) || !animOK()) {
-    reveals.forEach(function (el) { el.classList.add('on'); });
-  } else {
-    var ro = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        e.target.classList.add('on');
-        onReveal(e.target);
-        ro.unobserve(e.target);
-      });
-    }, { threshold: 0.1 });
-    reveals.forEach(function (el) { ro.observe(el); });
-    var availBox = document.querySelector('.avail-box');
-    if (availBox) {
-      var ao = new IntersectionObserver(function (entries) {
-        if (entries[0].isIntersecting) { onReveal(availBox); ao.disconnect(); }
-      }, { threshold: 0.2 });
-      ao.observe(availBox);
-    }
-  }
-  scramble(document.querySelector('.hero-eyebrow'), 250);
-
-  /* ── CARTES PROJETS : lumière qui suit la souris et légère inclinaison ── */
-  if (finePointerMQ.matches) {
-    document.querySelectorAll('.proj-card').forEach(function (card) {
-      card.addEventListener('pointermove', function (e) {
-        if (!animOK()) return;
-        var b = card.getBoundingClientRect();
-        var x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height;
-        card.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
-        card.style.setProperty('--my', (y * 100).toFixed(1) + '%');
-        card.style.setProperty('--rx', ((0.5 - y) * 4).toFixed(2) + 'deg');
-        card.style.setProperty('--ry', ((x - 0.5) * 5).toFixed(2) + 'deg');
-      });
-      card.addEventListener('pointerleave', function () {
-        card.style.setProperty('--rx', '0deg');
-        card.style.setProperty('--ry', '0deg');
-      });
-    });
-  }
-
-  /* ── PARCOURS : la ligne se remplit au défilement ── */
+  /* ── CHRONOLOGIE : la ligne se surligne au défilement ── */
   var timeline = document.querySelector('.timeline');
-  if (timeline) {
-    var syncTimelineClass = function () { root.classList.toggle('tl-anim', animOK()); };
-    syncTimelineClass();
-    reducedMQ.addEventListener('change', syncTimelineClass);
-    var tlItems = timeline.querySelectorAll('.tl-item');
-    var tlTick = false;
-    var updateTimeline = function () {
-      tlTick = false;
-      var b = timeline.getBoundingClientRect(), mark = window.innerHeight * 0.65;
-      timeline.style.setProperty('--tl', Math.min(1, Math.max(0, (mark - b.top) / b.height)).toFixed(3));
-      tlItems.forEach(function (it) { it.classList.toggle('lit', it.getBoundingClientRect().top < mark); });
-    };
-    window.addEventListener('scroll', function () {
-      if (!tlTick) { tlTick = true; requestAnimationFrame(updateTimeline); }
-    }, { passive: true });
-    updateTimeline();
+  var tlItems = timeline ? timeline.querySelectorAll('.tl-item') : [];
+  function syncTimelineClass() { root.classList.toggle('tl-anim', animOK()); }
+  syncTimelineClass();
+  reducedMQ.addEventListener('change', syncTimelineClass);
+  function updateTimeline() {
+    if (!timeline) return;
+    var b = timeline.getBoundingClientRect(), mark = window.innerHeight * 0.65;
+    timeline.style.setProperty('--tl', Math.min(1, Math.max(0, (mark - b.top) / b.height)).toFixed(3));
+    tlItems.forEach(function (it) { it.classList.toggle('lit', it.getBoundingClientRect().top < mark); });
   }
+
+  var scrollTick = false;
+  window.addEventListener('scroll', function () {
+    if (scrollTick) return;
+    scrollTick = true;
+    requestAnimationFrame(function () { scrollTick = false; updatePage(); updateTimeline(); });
+  }, { passive: true });
+  updatePage();
+  updateTimeline();
 
   /* ── SCÈNES 3D (Three.js), chargées après le contenu ── */
   var webgl2 = null;
@@ -399,39 +363,20 @@
   function scenesAllowed() { return canUseWebGL2() && !lowBandwidth(); }
   function warn(err) { if (window.console) console.warn('Scène 3D indisponible, repli statique :', err); }
 
-  // 1. Globe du hero
+  // 1. Figure 1 : le globe imprimé de la page de garde
   function startGlobe() {
     var container = document.getElementById('hero-visual');
     var canvas = document.getElementById('globe-canvas');
-    if (!container || !canvas || !scenesAllowed()) return Promise.resolve(); // le repli SVG reste affiché
-    var hud = {};
-    container.querySelectorAll('[data-hud]').forEach(function (el) { hud[el.getAttribute('data-hud')] = el; });
+    if (!container || !canvas || !scenesAllowed()) return Promise.resolve(); // le globe SVG reste affiché
+    var pins = {};
+    container.querySelectorAll('[data-pin]').forEach(function (el) { pins[el.getAttribute('data-pin')] = el; });
     return import('./js/hero-globe.js')
-      .then(function (m) { return m.start({ container: container, canvas: canvas, reducedMotion: reducedMQ, hud: hud }); })
-      .then(function () {
-        root.classList.add('webgl-on');
-        scramble(container.querySelector('.hero-r-tag'), 600);
-      })
+      .then(function (m) { return m.start({ container: container, canvas: canvas, reducedMotion: reducedMQ, pins: pins }); })
+      .then(function () { root.classList.add('webgl-on'); })
       .catch(warn);
   }
 
-  // 2. Fond en réseau derrière les sections (grands écrans, animations permises)
-  var fieldStarted = false;
-  reducedMQ.addEventListener('change', function () { if (animOK()) startField(); });
-  function startField() {
-    var canvas = document.getElementById('bg-canvas');
-    var wide = window.matchMedia('(min-width: 901px)').matches;
-    if (fieldStarted || !canvas || !wide || !animOK() || !scenesAllowed()) return;
-    fieldStarted = true;
-    var watch = ['about', 'skills', 'projects', 'parcours'].map(function (id) { return document.getElementById(id); })
-      .filter(Boolean);
-    import('./js/bg-field.js')
-      .then(function (m) { return m.start({ canvas: canvas, reducedMotion: reducedMQ, watch: watch }); })
-      .then(function () { root.classList.add('field-on'); })
-      .catch(warn);
-  }
-
-  // 3. Cadenas ASCII de la section Contact, chargé à l'approche de la section
+  // 2. Cadenas ASCII de la fin du rapport, chargé à l'approche de la section
   function startLock() {
     var wrap = document.getElementById('lock-wrap');
     var canvas = document.getElementById('lock-canvas');
@@ -444,7 +389,7 @@
         .then(function () { wrap.classList.add('lock-on'); })
         .catch(warn);
     };
-    if (!('IntersectionObserver' in window)) { go(); return; }
+    if (!hasIO) { go(); return; }
     var io = new IntersectionObserver(function (entries) {
       if (entries[0].isIntersecting) { io.disconnect(); go(); }
     }, { rootMargin: '600px 0px' });
@@ -457,7 +402,7 @@
   }
   function boot() {
     whenIdle(function () {
-      startGlobe().then(function () { whenIdle(startField); });
+      startGlobe();
       startLock();
     });
   }
